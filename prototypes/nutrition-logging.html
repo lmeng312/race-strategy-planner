@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Nutrition - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .nutrition-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .method-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    
+    .method-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--neutral-200);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    
+    .method-card:hover {
+      border-color: var(--primary-400);
+      transform: translateY(-2px);
+    }
+    
+    .method-card.active {
+      border-color: var(--primary-500);
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    }
+    
+    .method-card.recommended {
+      position: relative;
+    }
+    
+    .recommended-badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--success);
+      color: white;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .ai-input-area {
+      padding: var(--space-6);
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--neutral-200);
+    }
+    
+    .ai-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: var(--space-3);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-md);
+      font-family: var(--font-primary);
+      font-size: 1rem;
+      resize: vertical;
+    }
+    
+    .ai-textarea:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .ai-result {
+      display: none;
+      padding: var(--space-4);
+      background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+      border-radius: var(--radius-md);
+      margin-top: var(--space-4);
+      border-left: 4px solid var(--success);
+    }
+    
+    .ai-result.show {
+      display: block;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin: var(--space-4) 0;
+    }
+    
+    .macro-box {
+      padding: var(--space-3);
+      background: white;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+    
+    .macro-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neutral-900);
+      margin: var(--space-2) 0;
+    }
+    
+    .manual-form {
+      display: none;
+    }
+    
+    .manual-form.show {
+      display: block;
+    }
+    
+    .form-group {
+      margin-bottom: var(--space-4);
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+      color: var(--neutral-700);
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: var(--space-3);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-family: var(--font-mono);
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+    
+    .chip {
+      padding: var(--space-2) var(--space-3);
+      background: var(--neutral-100);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .chip:hover {
+      background: var(--primary-50);
+      border-color: var(--primary-400);
+    }
+    
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: var(--space-4);
+    }
+    
+    .loading-spinner.show {
+      display: block;
+    }
+    
+    .spinner {
+      border: 4px solid var(--neutral-200);
+      border-top: 4px solid var(--primary-500);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .history-item {
+      padding: var(--space-3);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 Health Tracker</div>
+      <div class="household-switcher">
+        <button class="household-switch-btn" onclick="window.location.href='health-dashboard.html'">Today</button>
+        <button class="household-switch-btn">Performance</button>
+        <button class="household-switch-btn">Correlations</button>
+        <button class="household-switch-btn">This Week</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='health-dashboard.html'">← Back</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container nutrition-container">
+    
+    <div style="text-align: center; margin-bottom: var(--space-6);">
+      <h1 style="margin-bottom: var(--space-2);">🍽️ Log Nutrition</h1>
+      <p style="color: var(--neutral-600); font-size: 1.125rem;">
+        Track what you ate today for better performance insights
+      </p>
+      <div style="margin-top: var(--space-3);">
+        <span style="font-size: 0.875rem; color: var(--neutral-500);">
+          October 20, 2025
+        </span>
+      </div>
+    </div>
+
+    <!-- Method Selection -->
+    <div class="method-selector">
+      <div class="method-card active recommended" onclick="selectMethod('ai')">
+        <div class="recommended-badge">✨ Recommended</div>
+        <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">🤖</div>
+        <h3 style="margin-bottom: var(--space-2);">AI Estimator</h3>
+        <p style="font-size: 0.875rem; color: var(--neutral-600);">
+          Describe what you ate, AI estimates calories
+        </p>
+        <div style="margin-top: var(--space-3);">
+          <span class="badge badge-success">Fast & Easy</span>
+        </div>
+      </div>
+      
+      <div class="method-card" onclick="selectMethod('manual')">
+        <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">✍️</div>
+        <h3 style="margin-bottom: var(--space-2);">Manual Entry</h3>
+        <p style="font-size: 0.875rem; color: var(--neutral-600);">
+          Enter exact calories and macros
+        </p>
+        <div style="margin-top: var(--space-3);">
+          <span class="badge badge-secondary">Precise</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Estimator Section -->
+    <div id="aiSection" class="ai-input-area">
+      <h3 style="margin-bottom: var(--space-3);">What did you eat today?</h3>
+      <p style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-4);">
+        Just describe your meals naturally - no need to count calories. Our AI will estimate for you.
+      </p>
+      
+      <textarea 
+        id="aiInput" 
+        class="ai-textarea" 
+        placeholder="Example: Oatmeal with banana for breakfast, chicken wrap with veggies for lunch, salmon with rice and broccoli for dinner, protein bar as snack"
+      ></textarea>
+      
+      <div class="suggestion-chips">
+        <span style="font-size: 0.75rem; color: var(--neutral-500); margin-right: var(--space-2);">Quick examples:</span>
+        <div class="chip" onclick="useSuggestion(this)">Light day (salads, snacks)</div>
+        <div class="chip" onclick="useSuggestion(this)">Normal meals (breakfast, lunch, dinner)</div>
+        <div class="chip" onclick="useSuggestion(this)">Heavy day (large portions, desserts)</div>
+      </div>
+      
+      <div style="margin-top: var(--space-4); text-align: center;">
+        <button class="btn btn-primary btn-lg" onclick="generateEstimate()">
+          ✨ Generate AI Estimate
+        </button>
+      </div>
+      
+      <!-- Loading Spinner -->
+      <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <div style="margin-top: var(--space-3); color: var(--neutral-600);">
+          AI analyzing your meals...
+        </div>
+      </div>
+      
+      <!-- AI Result -->
+      <div id="aiResult" class="ai-result">
+        <h3 style="margin-bottom: var(--space-3); color: var(--success);">
+          ✓ AI Estimate Complete
+        </h3>
+        
+        <div style="padding: var(--space-4); background: white; border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+          <div style="text-align: center; margin-bottom: var(--space-4);">
+            <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+              Estimated Total Calories
+            </div>
+            <div style="font-size: 3rem; font-weight: 700; font-family: var(--font-mono); color: var(--neutral-900);">
+              <span id="estimatedCalories">2,250</span>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500); margin-top: var(--space-1);">
+              kcal
+            </div>
+          </div>
+          
+          <div class="macro-grid">
+            <div class="macro-box">
+              <div style="font-size: 0.875rem; color: var(--neutral-600);">Protein</div>
+              <div class="macro-value"><span id="estimatedProtein">120</span>g</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">21%</div>
+            </div>
+            <div class="macro-box">
+              <div style="font-size: 0.875rem; color: var(--neutral-600);">Carbs</div>
+              <div class="macro-value"><span id="estimatedCarbs">280</span>g</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">50%</div>
+            </div>
+            <div class="macro-box">
+              <div style="font-size: 0.875rem; color: var(--neutral-600);">Fat</div>
+              <div class="macro-value"><span id="estimatedFat">72</span>g</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">29%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div style="padding: var(--space-3); background: var(--info-50); border-radius: var(--radius-md); margin-bottom: var(--space-3); border-left: 4px solid var(--info);">
+          <div style="font-size: 0.875rem; color: var(--neutral-700);">
+            <strong>💡 Note:</strong> This is an AI estimate based on typical portions. You can adjust the values below if needed.
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: var(--space-3);">
+          <button class="btn btn-secondary" onclick="adjustManually()">
+            ✏️ Adjust Values
+          </button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="saveNutrition()">
+            ✓ Save Estimate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Entry Section -->
+    <div id="manualSection" class="manual-form" style="padding: var(--space-6); background: white; border-radius: var(--radius-lg); border: 2px solid var(--neutral-200);">
+      <h3 style="margin-bottom: var(--space-4);">Enter Your Nutrition Data</h3>
+      
+      <div class="form-group">
+        <label class="form-label">
+          Total Calories <span style="color: var(--danger);">*</span>
+        </label>
+        <input type="number" id="manualCalories" class="form-input" placeholder="2200" min="500" max="5000" />
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          Reasonable range: 800-5000 kcal
+        </div>
+      </div>
+      
+      <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+        <strong style="font-size: 0.875rem;">Optional Macros</strong> (recommended for better insights)
+      </div>
+      
+      <div class="grid grid-3" style="gap: var(--space-3); margin-bottom: var(--space-4);">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Protein (g)</label>
+          <input type="number" id="manualProtein" class="form-input" placeholder="120" min="0" max="500" />
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Carbs (g)</label>
+          <input type="number" id="manualCarbs" class="form-input" placeholder="250" min="0" max="1000" />
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Fat (g)</label>
+          <input type="number" id="manualFat" class="form-input" placeholder="65" min="0" max="500" />
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Notes (Optional)</label>
+        <textarea id="manualNotes" class="ai-textarea" style="min-height: 80px;" placeholder="Any additional details about your meals..."></textarea>
+      </div>
+      
+      <div style="display: flex; gap: var(--space-3);">
+        <button class="btn btn-secondary" onclick="selectMethod('ai')">
+          ← Back to AI Estimator
+        </button>
+        <button class="btn btn-primary" style="flex: 1;" onclick="saveManualNutrition()">
+          💾 Save Entry
+        </button>
+      </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="card" style="margin-top: var(--space-8);">
+      <h3 style="margin-bottom: var(--space-4);">Recent Nutrition Log</h3>
+      
+      <div class="history-item">
+        <div>
+          <div style="font-weight: 600; margin-bottom: var(--space-1);">October 19, 2025</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            2,180 kcal • 115g protein • 270g carbs • 68g fat
+          </div>
+          <div style="margin-top: var(--space-1);">
+            <span class="badge badge-success">✨ AI Estimate</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">Edit</button>
+      </div>
+      
+      <div class="history-item">
+        <div>
+          <div style="font-weight: 600; margin-bottom: var(--space-1);">October 18, 2025</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            2,350 kcal • 128g protein • 290g carbs • 72g fat
+          </div>
+          <div style="margin-top: var(--space-1);">
+            <span class="badge badge-secondary">✍️ Manual</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">Edit</button>
+      </div>
+      
+      <div class="history-item">
+        <div>
+          <div style="font-weight: 600; margin-bottom: var(--space-1);">October 17, 2025</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            2,100 kcal • 110g protein • 260g carbs • 65g fat
+          </div>
+          <div style="margin-top: var(--space-1);">
+            <span class="badge badge-success">✨ AI Estimate</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">Edit</button>
+      </div>
+      
+      <div style="text-align: center; margin-top: var(--space-4);">
+        <button class="btn btn-secondary">View Full History →</button>
+      </div>
+    </div>
+
+    <!-- Tips Card -->
+    <div style="padding: var(--space-4); background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: var(--radius-md); margin-top: var(--space-6);">
+      <h4 style="margin-bottom: var(--space-2);">💡 Tips for Better Insights</h4>
+      <ul style="margin-left: var(--space-4); color: var(--neutral-700);">
+        <li style="margin-bottom: var(--space-1);">Log nutrition daily for accurate correlations</li>
+        <li style="margin-bottom: var(--space-1);">AI estimates work best with meal descriptions (not just "lunch")</li>
+        <li style="margin-bottom: var(--space-1);">Include macros when possible - protein/carbs impact performance</li>
+        <li style="margin-bottom: var(--space-1);">After 20+ days, we can show "carb intake → performance" correlations</li>
+      </ul>
+    </div>
+
+  </main>
+
+  <script>
+    let currentMethod = 'ai';
+    
+    function selectMethod(method) {
+      currentMethod = method;
+      
+      // Update card styles
+      document.querySelectorAll('.method-card').forEach(card => {
+        card.classList.remove('active');
+      });
+      event.currentTarget.classList.add('active');
+      
+      // Show/hide sections
+      if (method === 'ai') {
+        document.getElementById('aiSection').style.display = 'block';
+        document.getElementById('manualSection').classList.remove('show');
+      } else {
+        document.getElementById('aiSection').style.display = 'none';
+        document.getElementById('manualSection').classList.add('show');
+      }
+    }
+    
+    function useSuggestion(element) {
+      const suggestions = {
+        'Light day (salads, snacks)': 'Had a greek salad for lunch, fruit and yogurt for breakfast, grilled chicken with veggies for dinner, handful of almonds as snack',
+        'Normal meals (breakfast, lunch, dinner)': 'Oatmeal with banana for breakfast, chicken wrap with veggies for lunch, salmon with rice and broccoli for dinner, protein bar as snack',
+        'Heavy day (large portions, desserts)': 'Big pancake breakfast with eggs and bacon, burger and fries for lunch, pasta with meatballs for dinner, pizza slice and ice cream as snacks'
+      };
+      
+      document.getElementById('aiInput').value = suggestions[element.textContent];
+    }
+    
+    function generateEstimate() {
+      const input = document.getElementById('aiInput').value.trim();
+      
+      if (!input) {
+        alert('Please describe what you ate today');
+        return;
+      }
+      
+      // Show loading spinner
+      document.getElementById('loadingSpinner').classList.add('show');
+      document.getElementById('aiResult').classList.remove('show');
+      
+      // Simulate AI processing (2 seconds)
+      setTimeout(() => {
+        // Generate estimate based on input length and keywords
+        const calories = estimateCaloriesFromText(input);
+        const protein = Math.round(calories * 0.21 / 4); // 21% of calories
+        const carbs = Math.round(calories * 0.50 / 4); // 50% of calories
+        const fat = Math.round(calories * 0.29 / 9); // 29% of calories
+        
+        // Update values
+        document.getElementById('estimatedCalories').textContent = calories.toLocaleString();
+        document.getElementById('estimatedProtein').textContent = protein;
+        document.getElementById('estimatedCarbs').textContent = carbs;
+        document.getElementById('estimatedFat').textContent = fat;
+        
+        // Hide spinner, show result
+        document.getElementById('loadingSpinner').classList.remove('show');
+        document.getElementById('aiResult').classList.add('show');
+      }, 2000);
+    }
+    
+    function estimateCaloriesFromText(text) {
+      // Simple estimation logic based on keywords
+      const lowerText = text.toLowerCase();
+      let baseCalories = 1500;
+      
+      // Meal count
+      if (lowerText.includes('breakfast')) baseCalories += 400;
+      if (lowerText.includes('lunch')) baseCalories += 600;
+      if (lowerText.includes('dinner')) baseCalories += 700;
+      if (lowerText.includes('snack')) baseCalories += 200;
+      
+      // High-calorie keywords
+      if (lowerText.includes('burger') || lowerText.includes('pizza')) baseCalories += 300;
+      if (lowerText.includes('pasta') || lowerText.includes('rice')) baseCalories += 150;
+      if (lowerText.includes('dessert') || lowerText.includes('ice cream')) baseCalories += 250;
+      if (lowerText.includes('salad')) baseCalories -= 200;
+      if (lowerText.includes('light') || lowerText.includes('small')) baseCalories -= 300;
+      if (lowerText.includes('large') || lowerText.includes('big')) baseCalories += 300;
+      
+      // Clamp to reasonable range
+      return Math.max(1200, Math.min(4000, baseCalories));
+    }
+    
+    function adjustManually() {
+      // Fill manual form with AI estimates
+      document.getElementById('manualCalories').value = document.getElementById('estimatedCalories').textContent.replace(',', '');
+      document.getElementById('manualProtein').value = document.getElementById('estimatedProtein').textContent;
+      document.getElementById('manualCarbs').value = document.getElementById('estimatedCarbs').textContent;
+      document.getElementById('manualFat').value = document.getElementById('estimatedFat').textContent;
+      
+      // Switch to manual mode
+      selectMethod('manual');
+      document.querySelectorAll('.method-card')[1].click();
+    }
+    
+    function saveNutrition() {
+      const calories = document.getElementById('estimatedCalories').textContent.replace(',', '');
+      const protein = document.getElementById('estimatedProtein').textContent;
+      const carbs = document.getElementById('estimatedCarbs').textContent;
+      const fat = document.getElementById('estimatedFat').textContent;
+      
+      alert(`✓ Nutrition saved!\n\nCalories: ${calories} kcal\nProtein: ${protein}g\nCarbs: ${carbs}g\nFat: ${fat}g\n\nThis data will be used for performance correlations.`);
+      
+      // Redirect back to dashboard
+      setTimeout(() => {
+        window.location.href = 'health-dashboard.html';
+      }, 1500);
+    }
+    
+    function saveManualNutrition() {
+      const calories = document.getElementById('manualCalories').value;
+      
+      if (!calories) {
+        alert('Please enter total calories');
+        return;
+      }
+      
+      if (calories < 500 || calories > 5000) {
+        alert('Please enter a reasonable calorie amount (500-5000 kcal)');
+        return;
+      }
+      
+      const protein = document.getElementById('manualProtein').value || '—';
+      const carbs = document.getElementById('manualCarbs').value || '—';
+      const fat = document.getElementById('manualFat').value || '—';
+      
+      alert(`✓ Nutrition saved!\n\nCalories: ${calories} kcal\nProtein: ${protein}g\nCarbs: ${carbs}g\nFat: ${fat}g`);
+      
+      // Redirect back to dashboard
+      setTimeout(() => {
+        window.location.href = 'health-dashboard.html';
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
+
+

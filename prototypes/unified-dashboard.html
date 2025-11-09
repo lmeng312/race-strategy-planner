@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Tracker - Complete Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+    
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+    
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+    
+    .readiness-widget {
+      padding: var(--space-6);
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 2px solid var(--info);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    
+    .gauge-small {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto var(--space-3) auto;
+    }
+    
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+    }
+    
+    .stat-mini {
+      padding: var(--space-3);
+      background: white;
+      border-radius: var(--radius-md);
+      text-align: center;
+      border: 1px solid var(--neutral-200);
+    }
+    
+    .stat-mini-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neutral-900);
+      margin: var(--space-1) 0;
+    }
+    
+    .chart-widget {
+      height: 250px;
+      margin-top: var(--space-3);
+    }
+    
+    .insight-item {
+      padding: var(--space-3);
+      background: white;
+      border-left: 4px solid var(--info);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-2);
+      font-size: 0.875rem;
+    }
+    
+    .insight-item.warning {
+      border-left-color: var(--warning);
+      background: #FEF3C7;
+    }
+    
+    .insight-item.success {
+      border-left-color: var(--success);
+      background: #D1FAE5;
+    }
+    
+    .correlation-mini {
+      padding: var(--space-3);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .correlation-mini:hover {
+      border-color: var(--primary-400);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .correlation-bar {
+      height: 6px;
+      background: var(--neutral-200);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: var(--space-2) 0;
+    }
+    
+    .correlation-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s;
+    }
+    
+    .activity-mini {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-2);
+      font-size: 0.875rem;
+    }
+    
+    .nutrition-prompt {
+      padding: var(--space-4);
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--warning);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .nutrition-prompt:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .quick-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+    }
+    
+    .quick-action-btn {
+      padding: var(--space-3);
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+    
+    .quick-action-btn:hover {
+      border-color: var(--primary-400);
+      background: var(--primary-50);
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    
+    .view-all-link {
+      font-size: 0.875rem;
+      color: var(--primary-500);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    
+    .view-all-link:hover {
+      text-decoration: underline;
+    }
+    
+    .week-mini {
+      display: flex;
+      gap: var(--space-1);
+      justify-content: space-between;
+      margin-top: var(--space-3);
+    }
+    
+    .day-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--neutral-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .day-dot.active { background: var(--success); color: white; }
+    .day-dot.rest { background: var(--warning); color: white; }
+    .day-dot.today { background: var(--primary-500); color: white; }
+    
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 AI Health Tracker</div>
+      <div style="font-size: 0.875rem; color: var(--neutral-600);">
+        Welcome back, Alex! • October 20, 2025
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" onclick="window.location.href='nutrition-logging.html'">🍽️ Log Nutrition</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='file-upload.html'">📁 Upload Data</button>
+      <button class="btn btn-secondary btn-sm">📥 Sync</button>
+      <button class="btn btn-secondary btn-sm">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="container">
+    
+    <div class="dashboard-grid">
+      
+      <!-- MAIN COLUMN (Left) -->
+      <div class="main-column">
+        
+        <!-- Today's Readiness + Quick Stats -->
+        <div class="card">
+          <div style="display: flex; gap: var(--space-6); align-items: center;">
+            
+            <!-- Readiness Gauge -->
+            <div class="readiness-widget" style="flex: 0 0 200px;">
+              <h3 style="font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-2);">
+                Today's Readiness
+              </h3>
+              <div class="gauge-small">
+                <canvas id="readinessGauge"></canvas>
+              </div>
+              <div style="font-size: 0.875rem; font-weight: 600; color: var(--info);">
+                Good for moderate workout
+              </div>
+            </div>
+            
+            <!-- Quick Stats Grid -->
+            <div style="flex: 1;">
+              <div class="quick-stats">
+                <div class="stat-mini">
+                  <div style="font-size: 0.75rem; color: var(--neutral-600);">💤 Sleep</div>
+                  <div class="stat-mini-value">7.8h</div>
+                  <div style="font-size: 0.75rem; color: var(--success);">✓ Good</div>
+                </div>
+                <div class="stat-mini">
+                  <div style="font-size: 0.75rem; color: var(--neutral-600);">❤️ HRV</div>
+                  <div class="stat-mini-value">62ms</div>
+                  <div style="font-size: 0.75rem; color: var(--success);">↑ +5%</div>
+                </div>
+                <div class="stat-mini">
+                  <div style="font-size: 0.75rem; color: var(--neutral-600);">💓 RHR</div>
+                  <div class="stat-mini-value">48bpm</div>
+                  <div style="font-size: 0.75rem; color: var(--neutral-500);">─ Stable</div>
+                </div>
+                <div class="stat-mini">
+                  <div style="font-size: 0.75rem; color: var(--neutral-600);">🔥 Load</div>
+                  <div class="stat-mini-value">Moderate</div>
+                  <div style="font-size: 0.75rem; color: var(--warning);">⚠️ +30%</div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- Nutrition Breakdown -->
+        <div class="card">
+          <div class="section-header">
+            <h3 style="margin: 0;">🍽️ Today's Nutrition</h3>
+            <a href="nutrition-logging.html" class="view-all-link">Edit / Log →</a>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-4);">
+            <!-- Total Calories -->
+            <div style="text-align: center; padding: var(--space-4); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border-radius: var(--radius-md);">
+              <div style="font-size: 0.75rem; color: var(--neutral-600); margin-bottom: var(--space-1);">Total Calories</div>
+              <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--neutral-900); margin: var(--space-2) 0;">
+                2,250
+              </div>
+              <div style="font-size: 0.875rem; color: var(--neutral-600);">kcal consumed</div>
+              <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200);">
+                <div style="font-size: 0.75rem; color: var(--neutral-600);">Energy Balance</div>
+                <div style="font-size: 1.125rem; font-weight: 700; font-family: var(--font-mono); color: var(--success); margin-top: var(--space-1);">
+                  -200 kcal
+                </div>
+                <div style="font-size: 0.75rem; color: var(--neutral-500);">Slight deficit</div>
+              </div>
+            </div>
+            
+            <!-- Macros Breakdown -->
+            <div>
+              <div style="margin-bottom: var(--space-3);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                  <span style="font-weight: 600;">🥩 Protein</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700;">120g</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 85%; background: #10B981;"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+                  Target: 140g (85% of goal) • 21% of calories
+                </div>
+              </div>
+              
+              <div style="margin-bottom: var(--space-3);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                  <span style="font-weight: 600;">🍞 Carbohydrates</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700;">280g</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 93%; background: #3B82F6;"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+                  Target: 300g (93% of goal) • 50% of calories
+                </div>
+              </div>
+              
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                  <span style="font-weight: 600;">🥑 Fat</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700;">72g</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 90%; background: #F59E0B;"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+                  Target: 80g (90% of goal) • 29% of calories
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-top: var(--space-4); padding: var(--space-3); background: #D1FAE5; border-radius: var(--radius-md); border-left: 4px solid var(--success);">
+            <div style="font-size: 0.875rem; color: var(--neutral-700);">
+              <strong>💡 Nutrition Insight:</strong> Your carb intake (280g) is optimal for today's training load. Consider increasing protein slightly for better recovery.
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Trends Preview -->
+        <div class="card">
+          <div class="section-header">
+            <h3 style="margin: 0;">📈 Performance Trends</h3>
+            <a href="performance-trends.html" class="view-all-link">View detailed analysis →</a>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-4);">
+            <!-- Key Metrics -->
+            <div>
+              <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                <div style="font-size: 0.75rem; color: var(--neutral-600); margin-bottom: var(--space-1);">Running Pace</div>
+                <div style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--neutral-900);">
+                  5:34 /km
+                </div>
+                <div style="font-size: 0.875rem; color: var(--success); margin-top: var(--space-1);">
+                  ↑ 15% faster (3 months)
+                </div>
+              </div>
+              
+              <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                <div style="font-size: 0.75rem; color: var(--neutral-600); margin-bottom: var(--space-1);">Weekly Volume</div>
+                <div style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--neutral-900);">
+                  42 km
+                </div>
+                <div style="font-size: 0.875rem; color: var(--success); margin-top: var(--space-1);">
+                  ↑ 31% more
+                </div>
+              </div>
+              
+              <div style="padding: var(--space-3); background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: var(--radius-md);">
+                <div style="font-size: 0.75rem; font-weight: 600; margin-bottom: var(--space-1);">🏆 Recent PR</div>
+                <div style="font-size: 0.875rem; color: var(--neutral-700);">
+                  5K: 22:45
+                </div>
+                <div style="font-size: 0.75rem; color: var(--neutral-600);">Oct 15 • Morning</div>
+              </div>
+            </div>
+            
+            <!-- Mini Chart -->
+            <div>
+              <div class="chart-widget">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Correlations Preview -->
+        <div class="card">
+          <div class="section-header">
+            <h3 style="margin: 0;">🎯 Performance Drivers</h3>
+            <a href="correlations.html" class="view-all-link">View all correlations →</a>
+          </div>
+          
+          <p style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-4);">
+            What leads to your best running performances?
+          </p>
+          
+          <div class="correlation-mini" onclick="window.location.href='correlations.html'">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+              <div style="font-weight: 600;">💤 Sleep Duration</div>
+              <div style="font-family: var(--font-mono); font-weight: 700; color: var(--success);">r = 0.68</div>
+            </div>
+            <div class="correlation-bar">
+              <div class="correlation-fill" style="width: 85%;"></div>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              You run 12% faster after 8+ hours sleep
+            </div>
+          </div>
+          
+          <div class="correlation-mini" onclick="window.location.href='correlations.html'">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+              <div style="font-weight: 600;">❤️ Heart Rate Variability</div>
+              <div style="font-family: var(--font-mono); font-weight: 700; color: var(--success);">r = 0.54</div>
+            </div>
+            <div class="correlation-bar">
+              <div class="correlation-fill" style="width: 67%;"></div>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Best pace when HRV > 65ms
+            </div>
+          </div>
+          
+          <div class="correlation-mini" onclick="window.location.href='correlations.html'">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+              <div style="font-weight: 600;">🛌 Days Since Rest</div>
+              <div style="font-family: var(--font-mono); font-weight: 700; color: var(--warning);">r = -0.48</div>
+            </div>
+            <div class="correlation-bar">
+              <div class="correlation-fill" style="width: 60%; background: var(--warning);"></div>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Performance drops after 4+ consecutive days
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="section-header">
+            <h3 style="margin: 0;">📊 Recent Activity</h3>
+            <a href="#" class="view-all-link">View all →</a>
+          </div>
+          
+          <div class="activity-mini">
+            <div style="font-size: 1.5rem;">🏃</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600;">Morning Run</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">Yesterday • 6:45 AM</div>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); font-size: 0.875rem;">
+              <div>5.2 km</div>
+              <div style="color: var(--neutral-600);">5:34/km</div>
+            </div>
+            <span class="badge badge-success">2nd fastest 5K</span>
+          </div>
+          
+          <div class="activity-mini">
+            <div style="font-size: 1.5rem;">🚴</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600;">Evening Ride</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">Oct 18 • 5:30 PM</div>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); font-size: 0.875rem;">
+              <div>32 km</div>
+              <div style="color: var(--neutral-600);">180W</div>
+            </div>
+          </div>
+          
+          <div class="activity-mini">
+            <div style="font-size: 1.5rem;">💤</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600;">Rest Day</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">Oct 17</div>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); font-size: 0.875rem;">
+              <div>8.2h sleep</div>
+              <div style="color: var(--neutral-600);">HRV 68ms</div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- SIDEBAR COLUMN (Right) -->
+      <div class="sidebar-column">
+        
+        <!-- AI Insights -->
+        <div class="card">
+          <h3 style="margin-bottom: var(--space-3);">⚡ Today's Insights</h3>
+          
+          <div class="insight-item success">
+            <div style="font-weight: 600; margin-bottom: var(--space-1);">Great Recovery! 🎯</div>
+            <div>HRV 10% above baseline - perfect for a quality training session</div>
+          </div>
+          
+          <div class="insight-item">
+            <div style="font-weight: 600; margin-bottom: var(--space-1);">Performance Trending Up 📈</div>
+            <div>Running pace improved 8% this month (6:02 → 5:34/km)</div>
+          </div>
+          
+          <div class="insight-item warning">
+            <div style="font-weight: 600; margin-bottom: var(--space-1);">Training Load Elevated ⚠️</div>
+            <div>30% above last week - consider active recovery today</div>
+          </div>
+        </div>
+
+        <!-- This Week Summary -->
+        <div class="card">
+          <div class="section-header">
+            <h3 style="margin: 0;">📅 This Week</h3>
+            <a href="weekly-insights.html" class="view-all-link">View full report →</a>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); margin-bottom: var(--space-4);">
+            <div style="text-align: center; padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+              <div style="font-size: 0.75rem; color: var(--neutral-600);">Activities</div>
+              <div style="font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono); margin: var(--space-1) 0;">9</div>
+              <div style="font-size: 0.75rem; color: var(--success);">↑ 2 more</div>
+            </div>
+            <div style="text-align: center; padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+              <div style="font-size: 0.75rem; color: var(--neutral-600);">Distance</div>
+              <div style="font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono); margin: var(--space-1) 0;">68km</div>
+              <div style="font-size: 0.75rem; color: var(--success);">↑ 12%</div>
+            </div>
+          </div>
+          
+          <div style="font-size: 0.75rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Week at a Glance</div>
+          <div class="week-mini">
+            <div class="day-dot active" title="Mon: 5.2km run">M</div>
+            <div class="day-dot active" title="Tue: 5K PR">T</div>
+            <div class="day-dot active" title="Wed: 32km ride">W</div>
+            <div class="day-dot rest" title="Thu: Rest day">R</div>
+            <div class="day-dot active" title="Fri: Strength">F</div>
+            <div class="day-dot active" title="Sat: 8.5km run">S</div>
+            <div class="day-dot today" title="Sun: Today">S</div>
+          </div>
+          
+          <div style="margin-top: var(--space-4); padding: var(--space-3); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border-radius: var(--radius-md);">
+            <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-1); color: var(--info);">
+              💡 Week Insight
+            </div>
+            <div style="font-size: 0.875rem; color: var(--neutral-700);">
+              Strong consistency! Sleep dipping slightly - prioritize 8+ hours this week
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Goals Progress -->
+        <div class="card">
+          <h3 style="margin-bottom: var(--space-3);">🎯 Goals This Week</h3>
+          
+          <div style="margin-bottom: var(--space-3);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1); font-size: 0.875rem;">
+              <span>Weekly Distance (68/95 km)</span>
+              <span style="font-weight: 600;">70%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 70%; background: var(--success);"></div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: var(--space-3);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1); font-size: 0.875rem;">
+              <span>Sleep Goal (6/7 nights ≥8h)</span>
+              <span style="font-weight: 600;">89%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 89%; background: var(--success);"></div>
+            </div>
+          </div>
+          
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1); font-size: 0.875rem;">
+              <span>Consistency (5/5 workouts)</span>
+              <span style="font-weight: 600;">100%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 100%; background: var(--success);"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      
+    </div>
+
+  </main>
+
+  <script>
+    // Readiness Gauge
+    const gaugeCtx = document.getElementById('readinessGauge').getContext('2d');
+    new Chart(gaugeCtx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [7, 3],
+          backgroundColor: ['#3B82F6', '#E5E7EB'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '75%',
+        rotation: -90,
+        circumference: 180,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        }
+      },
+      plugins: [{
+        id: 'centerText',
+        beforeDraw: function(chart) {
+          const width = chart.width;
+          const height = chart.height;
+          const ctx = chart.ctx;
+          ctx.restore();
+          
+          const fontSize = (height / 100).toFixed(2);
+          ctx.font = 'bold ' + fontSize + 'em sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#111827';
+          
+          const text = '7';
+          const textX = Math.round((width - ctx.measureText(text).width) / 2);
+          const textY = height / 2 + 10;
+          ctx.fillText(text, textX, textY);
+          
+          ctx.font = fontSize * 0.4 + 'em sans-serif';
+          ctx.fillStyle = '#6B7280';
+          const subText = '/ 10';
+          const subTextX = Math.round((width - ctx.measureText(subText).width) / 2);
+          const subTextY = height / 2 + 25;
+          ctx.fillText(subText, subTextX, subTextY);
+          
+          ctx.save();
+        }
+      }]
+    });
+
+    // Performance Trend Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jul', 'Aug', 'Sep', 'Oct'],
+        datasets: [{
+          label: 'Average Pace',
+          data: [6.5, 6.0, 5.75, 5.57],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            reverse: true,
+            title: {
+              display: true,
+              text: 'Pace (min/km)'
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

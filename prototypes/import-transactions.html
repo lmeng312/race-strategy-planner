@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Transactions - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .step-screen {
+      display: none;
+    }
+    .step-screen.active {
+      display: block;
+    }
+    
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: var(--space-2);
+    }
+    
+    .format-pdf { background: #FEE2E2; color: #DC2626; }
+    .format-excel { background: #D1FAE5; color: #059669; }
+    .format-csv { background: #DBEAFE; color: #2563EB; }
+    
+    .stats-sidebar {
+      background: var(--neutral-50);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--neutral-200);
+    }
+    
+    .stat-item:last-child {
+      border-bottom: none;
+    }
+    
+    .bulk-actions {
+      display: flex;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      padding: var(--space-4);
+      background: var(--neutral-50);
+      border-radius: var(--radius-md);
+    }
+    
+    .category-breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+    
+    .category-breakdown-item {
+      padding: var(--space-3);
+      background: var(--neutral-50);
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .success-animation {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto var(--space-6);
+      border: 4px solid var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      animation: scaleIn 0.5s ease-out;
+    }
+    
+    @keyframes scaleIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="#" onclick="goBack()" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div class="header-title">Import Transactions</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="showHelp()">❓ Help</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Upload Interface -->
+    <div id="step-upload" class="step-screen active">
+      <div style="max-width: 800px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: var(--space-8);">
+          <h1 style="margin-bottom: var(--space-3);">Upload Your Transactions</h1>
+          <p style="color: var(--neutral-600);">
+            Import from your bank statement or export file. We support multiple formats.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 4rem; margin-bottom: var(--space-4);">📤</div>
+            <h3 style="margin-bottom: var(--space-2);">Drag and drop your file here</h3>
+            <p style="color: var(--neutral-500); margin-bottom: var(--space-4);">
+              or click to browse
+            </p>
+            <input type="file" id="fileInput" style="display: none;" accept=".pdf,.xlsx,.xls,.csv" onchange="handleFileSelect(event)">
+            <button class="btn btn-primary">Choose File</button>
+          </div>
+
+          <div style="margin-top: var(--space-6); text-align: center;">
+            <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-3);">Supported Formats:</div>
+            <div>
+              <span class="format-badge format-pdf">📄 PDF - Bank Statement</span>
+              <span class="format-badge format-excel">📊 Excel - .xlsx / .xls</span>
+              <span class="format-badge format-csv">📋 CSV - Raw Data</span>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--neutral-200);">
+            <h4 style="margin-bottom: var(--space-3);">Example Files</h4>
+            <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="loadSampleData('pdf')">📄 Sample Bank Statement</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadSampleData('csv')">📋 Sample CSV Export</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadSampleData('excel')">📊 Sample Excel File</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Processing -->
+    <div id="step-processing" class="step-screen">
+      <div style="max-width: 600px; margin: 0 auto; text-align: center; padding: var(--space-16) var(--space-8);">
+        <div class="card" style="padding: var(--space-12);">
+          <div class="loading-spinner"></div>
+          <h2 style="margin-bottom: var(--space-2);">🤖 Processing Your File...</h2>
+          <p class="text-muted" style="margin-bottom: var(--space-8);">
+            AI is analyzing your transactions
+          </p>
+
+          <div class="loading-steps" style="text-align: left; max-width: 400px; margin: 0 auto;">
+            <div class="loading-step completed">
+              <span style="color: var(--success); font-weight: bold;">✓</span>
+              <span>Reading file...</span>
+            </div>
+            <div class="loading-step completed">
+              <span style="color: var(--success); font-weight: bold;">✓</span>
+              <span>Detecting transactions...</span>
+            </div>
+            <div class="loading-step active">
+              <span style="color: var(--primary-600); font-weight: bold;">⏳</span>
+              <span>Analyzing patterns and categorizing...</span>
+            </div>
+            <div class="loading-step">
+              <span style="color: var(--neutral-400); font-weight: bold;">○</span>
+              <span>Preparing preview...</span>
+            </div>
+          </div>
+
+          <div class="progress-bar" style="max-width: 400px; margin: var(--space-6) auto; height: 12px;">
+            <div class="progress-fill" id="processingProgress" style="width: 65%;"></div>
+          </div>
+
+          <p class="text-muted" style="font-size: 0.875rem;">
+            Estimated time: 3-5 seconds
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Review & Edit -->
+    <div id="step-review" class="step-screen">
+      <div style="margin-bottom: var(--space-6);">
+        <h2 style="margin-bottom: var(--space-2);">Review Your Transactions</h2>
+        <p style="color: var(--neutral-600);">
+          We've automatically categorized your transactions. Review and edit as needed.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        <!-- Main Table -->
+        <div style="grid-column: span 2;">
+          <div class="card">
+            <div class="bulk-actions">
+              <label style="display: flex; align-items: center; gap: var(--space-2); cursor: pointer;">
+                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                <span style="font-weight: 500;">Select All</span>
+              </label>
+              <select class="inline-category-select" id="bulkCategory" style="flex: 1; max-width: 200px;">
+                <option value="">Change Category...</option>
+                <option value="dining">🍕 Dining Out</option>
+                <option value="groceries">🛒 Groceries</option>
+                <option value="transport">⛽ Transportation</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="entertainment">🎬 Entertainment</option>
+                <option value="bills">💡 Bills & Utilities</option>
+                <option value="other">📦 Other</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="applyBulkCategory()">Apply to Selected</button>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="transaction-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px;"></th>
+                    <th>Date</th>
+                    <th>Merchant</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Confidence</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionTableBody">
+                  <!-- Transactions will be populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top: var(--space-4); text-align: center; padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+              <button class="btn btn-secondary btn-sm" onclick="showAllTransactions()">Load More (20 of 45)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Sidebar -->
+        <div>
+          <div class="stats-sidebar">
+            <h4 style="margin-bottom: var(--space-4);">Import Summary</h4>
+            
+            <div class="stat-item">
+              <span style="font-weight: 500;">Total Transactions</span>
+              <span class="font-mono font-bold">45</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Auto-Categorized</span>
+              <span class="font-mono font-bold text-success">42</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Needs Review</span>
+              <span class="font-mono font-bold text-warning">3</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Total Amount</span>
+              <span class="font-mono font-bold">$3,542</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Date Range</span>
+              <span style="font-size: 0.875rem;">Oct 1-17, 2025</span>
+            </div>
+          </div>
+
+          <div class="ai-insight" style="margin-top: var(--space-6);">
+            <div class="ai-insight-header">
+              <span>✨</span>
+              <span>AI Categorization</span>
+            </div>
+            <div class="ai-insight-content" style="margin: 0;">
+              <p style="font-size: 0.875rem; margin-bottom: var(--space-3);">
+                <strong>93% accuracy</strong> based on merchant patterns
+              </p>
+              <div style="font-size: 0.75rem; color: var(--neutral-600); line-height: 1.6;">
+                <strong>How it works:</strong><br>
+                • Grocery stores → 98% confidence<br>
+                • Restaurants → 95% confidence<br>
+                • Gas stations → 92% confidence<br>
+                • Unknown → Needs review
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-8); text-align: center;">
+        <button class="btn btn-primary" style="font-size: 1.125rem; padding: 1rem 2rem;" onclick="showConfirmation()">
+          Continue to Review →
+        </button>
+        <button class="btn btn-secondary" style="margin-left: var(--space-3);" onclick="showUpload()">
+          ← Back to Upload
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Confirmation -->
+    <div id="step-confirmation" class="step-screen">
+      <div style="max-width: 800px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: var(--space-8);">
+          <h1 style="margin-bottom: var(--space-3);">Confirm Import</h1>
+          <p style="color: var(--neutral-600);">
+            Review the summary before importing to your budget
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: var(--space-4);">Import Summary</h3>
+          
+          <div class="grid grid-3" style="margin-bottom: var(--space-6);">
+            <div class="summary-card">
+              <div class="summary-label">Total Transactions</div>
+              <div class="summary-value" style="font-size: 2rem;">42</div>
+              <div class="summary-meta">3 excluded</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Total Amount</div>
+              <div class="summary-value" style="font-size: 2rem;">$3,542</div>
+              <div class="summary-meta">Oct 1-17, 2025</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Categories</div>
+              <div class="summary-value" style="font-size: 2rem;">7</div>
+              <div class="summary-meta">All verified</div>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: var(--space-4);">Breakdown by Category</h4>
+          <div class="category-breakdown">
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">🍕</span>
+                <span style="font-weight: 500;">Dining Out</span>
+              </div>
+              <span class="font-mono font-bold">$342</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">🛒</span>
+                <span style="font-weight: 500;">Groceries</span>
+              </div>
+              <span class="font-mono font-bold">$285</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">⛽</span>
+                <span style="font-weight: 500;">Transportation</span>
+              </div>
+              <span class="font-mono font-bold">$180</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">🛍️</span>
+                <span style="font-weight: 500;">Shopping</span>
+              </div>
+              <span class="font-mono font-bold">$450</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">💡</span>
+                <span style="font-weight: 500;">Bills & Utilities</span>
+              </div>
+              <span class="font-mono font-bold">$650</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">🎬</span>
+                <span style="font-weight: 500;">Entertainment</span>
+              </div>
+              <span class="font-mono font-bold">$125</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">🏠</span>
+                <span style="font-weight: 500;">Housing</span>
+              </div>
+              <span class="font-mono font-bold">$1,500</span>
+            </div>
+            <div class="category-breakdown-item">
+              <div>
+                <span style="margin-right: var(--space-2);">📦</span>
+                <span style="font-weight: 500;">Other</span>
+              </div>
+              <span class="font-mono font-bold">$10</span>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--neutral-200); text-align: center;">
+            <button class="btn btn-primary" style="font-size: 1.125rem; padding: 1rem 2.5rem;" onclick="importTransactions()">
+              Import 42 Transactions
+            </button>
+            <button class="btn btn-secondary" style="margin-left: var(--space-3);" onclick="showReview()">
+              ← Back to Review
+            </button>
+          </div>
+
+          <div style="text-align: center; margin-top: var(--space-4);">
+            <button class="btn btn-secondary btn-sm">💾 Save for Later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Success -->
+    <div id="step-success" class="step-screen">
+      <div style="max-width: 700px; margin: 0 auto; text-align: center; padding: var(--space-16) var(--space-8);">
+        <div class="card" style="padding: var(--space-12);">
+          <div class="success-animation">
+            ✓
+          </div>
+          
+          <h1 style="margin-bottom: var(--space-3); color: var(--success);">Import Successful!</h1>
+          <p style="font-size: 1.125rem; color: var(--neutral-600); margin-bottom: var(--space-8);">
+            42 transactions have been added to your budget
+          </p>
+
+          <div class="stats-sidebar" style="max-width: 500px; margin: 0 auto var(--space-8);">
+            <div class="stat-item">
+              <span style="font-weight: 500;">Transactions Imported</span>
+              <span class="font-mono font-bold text-success">42</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Total Amount</span>
+              <span class="font-mono font-bold">$3,542</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Date Range</span>
+              <span>Oct 1-17, 2025</span>
+            </div>
+            <div class="stat-item">
+              <span style="font-weight: 500;">Categories Updated</span>
+              <span class="font-mono font-bold">7</span>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: var(--space-4);">Category Summary</h4>
+          <div class="category-breakdown" style="max-width: 500px; margin: 0 auto var(--space-8);">
+            <div class="category-breakdown-item">
+              <span>🍕 Dining Out</span>
+              <span class="font-mono">$342</span>
+            </div>
+            <div class="category-breakdown-item">
+              <span>🛒 Groceries</span>
+              <span class="font-mono">$285</span>
+            </div>
+            <div class="category-breakdown-item">
+              <span>⛽ Transportation</span>
+              <span class="font-mono">$180</span>
+            </div>
+            <div class="category-breakdown-item">
+              <span>🛍️ Shopping</span>
+              <span class="font-mono">$450</span>
+            </div>
+            <div class="category-breakdown-item">
+              <span>💡 Bills</span>
+              <span class="font-mono">$650</span>
+            </div>
+            <div class="category-breakdown-item">
+              <span>🎬 Entertainment</span>
+              <span class="font-mono">$125</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" style="font-size: 1.125rem; padding: 1rem 2rem;" onclick="goToDashboard()">
+              View Dashboard
+            </button>
+            <button class="btn btn-secondary" onclick="showUpload()">
+              Import More Transactions
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Sample transaction data
+    const sampleTransactions = [
+      { date: '2025-10-17', merchant: 'Starbucks', amount: -5.50, category: 'dining', confidence: 95 },
+      { date: '2025-10-17', merchant: 'Whole Foods Market', amount: -87.23, category: 'groceries', confidence: 98 },
+      { date: '2025-10-16', merchant: 'Shell Gas Station', amount: -45.00, category: 'transport', confidence: 92 },
+      { date: '2025-10-16', merchant: 'Netflix', amount: -15.99, category: 'entertainment', confidence: 99 },
+      { date: '2025-10-15', merchant: 'Chipotle', amount: -14.50, category: 'dining', confidence: 96 },
+      { date: '2025-10-15', merchant: 'Amazon.com', amount: -124.99, category: 'shopping', confidence: 75 },
+      { date: '2025-10-14', merchant: 'Trader Joes', amount: -62.15, category: 'groceries', confidence: 98 },
+      { date: '2025-10-14', merchant: 'Coffee Bean', amount: -6.25, category: 'dining', confidence: 94 },
+      { date: '2025-10-13', merchant: 'Target', amount: -89.47, category: 'shopping', confidence: 82 },
+      { date: '2025-10-12', merchant: 'Chevron', amount: -52.00, category: 'transport', confidence: 93 },
+      { date: '2025-10-12', merchant: 'DoorDash', amount: -32.50, category: 'dining', confidence: 91 },
+      { date: '2025-10-11', merchant: 'PG&E Utilities', amount: -125.00, category: 'bills', confidence: 99 },
+      { date: '2025-10-10', merchant: 'Safeway', amount: -45.82, category: 'groceries', confidence: 97 },
+      { date: '2025-10-09', merchant: 'Uber', amount: -28.50, category: 'transport', confidence: 88 },
+      { date: '2025-10-08', merchant: 'Best Buy', amount: -199.99, category: 'shopping', confidence: 85 },
+      { date: '2025-10-07', merchant: 'Spotify', amount: -10.99, category: 'entertainment', confidence: 99 },
+      { date: '2025-10-06', merchant: 'Local Restaurant', amount: -67.00, category: 'dining', confidence: 92 },
+      { date: '2025-10-05', merchant: 'CVS Pharmacy', amount: -23.45, category: 'shopping', confidence: 78 },
+      { date: '2025-10-04', merchant: 'Unknown Merchant', amount: -15.00, category: 'other', confidence: 45 },
+      { date: '2025-10-03', merchant: 'Rent Payment', amount: -1500.00, category: 'housing', confidence: 100 },
+    ];
+
+    const categoryOptions = {
+      'dining': '🍕 Dining Out',
+      'groceries': '🛒 Groceries',
+      'transport': '⛽ Transportation',
+      'shopping': '🛍️ Shopping',
+      'entertainment': '🎬 Entertainment',
+      'bills': '💡 Bills & Utilities',
+      'housing': '🏠 Housing',
+      'other': '📦 Other'
+    };
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        loadSampleData('file');
+      }
+    }
+
+    function loadSampleData(type) {
+      showProcessing();
+      
+      // Simulate processing
+      let progress = 65;
+      const interval = setInterval(() => {
+        progress += 5;
+        document.getElementById('processingProgress').style.width = progress + '%';
+        
+        if (progress === 80) {
+          const steps = document.querySelectorAll('.loading-step');
+          steps[2].classList.remove('active');
+          steps[2].classList.add('completed');
+          steps[2].querySelector('span').innerHTML = '✓';
+          steps[3].classList.add('active');
+          steps[3].querySelector('span').innerHTML = '⏳';
+        }
+        
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            populateTransactionTable();
+            showReview();
+          }, 500);
+        }
+      }, 150);
+    }
+
+    function populateTransactionTable() {
+      const tbody = document.getElementById('transactionTableBody');
+      tbody.innerHTML = '';
+      
+      sampleTransactions.forEach((txn, index) => {
+        const confidenceBadge = txn.confidence >= 90 ? 'confidence-high' : 
+                                txn.confidence >= 70 ? 'confidence-medium' : 
+                                'confidence-low';
+        const confidenceText = txn.confidence >= 90 ? 'High' : 
+                               txn.confidence >= 70 ? 'Medium' : 
+                               'Low - Review';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><input type="checkbox" class="transaction-checkbox" data-index="${index}"></td>
+          <td>${txn.date}</td>
+          <td style="font-weight: 500;">${txn.merchant}</td>
+          <td class="font-mono ${txn.amount < 0 ? 'text-danger' : 'text-success'}">
+            ${txn.amount < 0 ? '-' : '+'}$${Math.abs(txn.amount).toFixed(2)}
+          </td>
+          <td>
+            <select class="inline-category-select" data-index="${index}">
+              ${Object.entries(categoryOptions).map(([key, label]) => 
+                `<option value="${key}" ${txn.category === key ? 'selected' : ''}>${label}</option>`
+              ).join('')}
+            </select>
+          </td>
+          <td>
+            <span class="badge ${confidenceBadge}">${confidenceText} (${txn.confidence}%)</span>
+          </td>
+          <td>
+            <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="excludeTransaction(${index})">
+              Exclude
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function toggleSelectAll() {
+      const checkboxes = document.querySelectorAll('.transaction-checkbox');
+      const selectAll = document.getElementById('selectAll').checked;
+      checkboxes.forEach(cb => cb.checked = selectAll);
+    }
+
+    function applyBulkCategory() {
+      const category = document.getElementById('bulkCategory').value;
+      if (!category) return;
+      
+      const checkboxes = document.querySelectorAll('.transaction-checkbox:checked');
+      checkboxes.forEach(cb => {
+        const index = cb.getAttribute('data-index');
+        const select = document.querySelector(`select[data-index="${index}"]`);
+        if (select) select.value = category;
+      });
+      
+      alert(`Category updated for ${checkboxes.length} transactions`);
+    }
+
+    function excludeTransaction(index) {
+      const row = event.target.closest('tr');
+      row.style.opacity = '0.5';
+      row.style.textDecoration = 'line-through';
+    }
+
+    function showAllTransactions() {
+      alert('In a real app, this would load all 45 transactions');
+    }
+
+    function showUpload() {
+      hideAllSteps();
+      document.getElementById('step-upload').classList.add('active');
+    }
+
+    function showProcessing() {
+      hideAllSteps();
+      document.getElementById('step-processing').classList.add('active');
+    }
+
+    function showReview() {
+      hideAllSteps();
+      document.getElementById('step-review').classList.add('active');
+    }
+
+    function showConfirmation() {
+      hideAllSteps();
+      document.getElementById('step-confirmation').classList.add('active');
+    }
+
+    function importTransactions() {
+      hideAllSteps();
+      document.getElementById('step-success').classList.add('active');
+    }
+
+    function hideAllSteps() {
+      document.querySelectorAll('.step-screen').forEach(step => {
+        step.classList.remove('active');
+      });
+    }
+
+    function goBack() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const from = urlParams.get('from');
+      
+      if (from === 'onboarding') {
+        window.location.href = 'onboarding.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function goToDashboard() {
+      window.location.href = 'dashboard.html';
+    }
+
+    function showHelp() {
+      alert('Upload your bank statement (PDF), Excel export, or CSV file. We\'ll automatically detect and categorize your transactions using AI.');
+    }
+
+    // Drag and drop functionality
+    const uploadZone = document.querySelector('.upload-zone');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      uploadZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      uploadZone.addEventListener(eventName, () => {
+        uploadZone.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      uploadZone.addEventListener(eventName, () => {
+        uploadZone.classList.remove('dragover');
+      }, false);
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        loadSampleData('drop');
+      }
+    }, false);
+  </script>
+</body>
+</html>
+

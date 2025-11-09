@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Household Settings - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .member-card {
+      background: var(--white);
+      border: 2px solid var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+
+    .member-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .permission-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3);
+      background: var(--neutral-50);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="dashboard.html" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div class="header-title">Household Settings</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" onclick="showInviteModal()">+ Invite Member</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Overview -->
+    <div class="card" style="margin-bottom: var(--space-8); background: linear-gradient(135deg, #F3F0FF 0%, #E9D5FF 100%);">
+      <h3 style="margin-bottom: var(--space-4);">👥 Household Budget</h3>
+      <p style="color: var(--neutral-700); margin-bottom: var(--space-6);">
+        Manage who has access to your household budget. Track shared expenses and individual contributions.
+      </p>
+      
+      <div class="grid grid-3" style="text-align: center;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Household Members</div>
+          <div style="font-size: 2rem; font-weight: 700;">2</div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Combined Income</div>
+          <div style="font-size: 2rem; font-weight: 700; font-family: var(--font-mono);">$10,468</div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Shared Expenses</div>
+          <div style="font-size: 2rem; font-weight: 700; font-family: var(--font-mono);">$2,150</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width: 900px; margin: 0 auto;">
+      <h2 style="margin-bottom: var(--space-6);">Household Members</h2>
+
+      <!-- Primary User -->
+      <div class="member-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4);">
+          <div style="display: flex; gap: var(--space-4); align-items: center;">
+            <div class="member-avatar">JD</div>
+            <div>
+              <h4 style="margin-bottom: var(--space-1);">You (John Doe)</h4>
+              <p style="font-size: 0.875rem; color: var(--neutral-500);">john.doe@email.com</p>
+              <span class="badge badge-info" style="margin-top: var(--space-2);">Admin</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm">Edit Profile</button>
+        </div>
+
+        <div style="padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+          <div class="grid grid-2" style="gap: var(--space-4);">
+            <div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Monthly Income</div>
+              <div style="font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono);">$5,234</div>
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Transactions This Month</div>
+              <div style="font-size: 1.25rem; font-weight: 700;">28</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+          <div style="font-weight: 600; margin-bottom: var(--space-3);">Permissions</div>
+          <div class="permission-toggle">
+            <span style="font-size: 0.875rem;">Full Access (Admin)</span>
+            <span class="badge badge-success">Enabled</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner -->
+      <div class="member-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4);">
+          <div style="display: flex; gap: var(--space-4); align-items: center;">
+            <div class="member-avatar" style="background: linear-gradient(135deg, #F472B6, #EC4899);">JS</div>
+            <div>
+              <h4 style="margin-bottom: var(--space-1);">Jane Smith (Partner)</h4>
+              <p style="font-size: 0.875rem; color: var(--neutral-500);">jane.smith@email.com</p>
+              <span class="badge badge-success" style="margin-top: var(--space-2);">Active</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: var(--space-2);">
+            <button class="btn btn-secondary btn-sm">Edit</button>
+            <button class="btn btn-secondary btn-sm" style="color: var(--danger);">Remove</button>
+          </div>
+        </div>
+
+        <div style="padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+          <div class="grid grid-2" style="gap: var(--space-4);">
+            <div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Monthly Income</div>
+              <div style="font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono);">$5,234</div>
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Transactions This Month</div>
+              <div style="font-size: 1.25rem; font-weight: 700;">17</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+          <div style="font-weight: 600; margin-bottom: var(--space-3);">Permissions</div>
+          
+          <div class="permission-toggle">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 500;">View Household Budget</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">See all transactions and totals</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="alert('Permission updated')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="permission-toggle">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 500;">Add Transactions</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">Import and manually add expenses</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="alert('Permission updated')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="permission-toggle">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 500;">Edit Budget</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">Modify category budgets and goals</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" onchange="alert('Permission updated')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="permission-toggle">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 500;">Manage Assets</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">View and edit investments, accounts</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" onchange="alert('Permission updated')">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invite New Member Card -->
+      <div class="member-card" style="border-style: dashed; border-color: var(--neutral-300); background: var(--neutral-50); cursor: pointer;" onclick="showInviteModal()">
+        <div style="text-align: center; padding: var(--space-6);">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">➕</div>
+          <h4 style="margin-bottom: var(--space-2);">Invite Household Member</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-500);">
+            Add your partner, spouse, or roommate to share budget tracking
+          </p>
+        </div>
+      </div>
+
+      <!-- Household Settings -->
+      <div class="card" style="margin-top: var(--space-8);">
+        <h3 style="margin-bottom: var(--space-4);">⚙️ Household Settings</h3>
+
+        <div class="permission-toggle">
+          <div>
+            <div style="font-size: 0.875rem; font-weight: 500;">Default View</div>
+            <div style="font-size: 0.75rem; color: var(--neutral-500);">What you see when you open the app</div>
+          </div>
+          <select style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+            <option>Household Budget</option>
+            <option>My Budget</option>
+          </select>
+        </div>
+
+        <div class="permission-toggle">
+          <div>
+            <div style="font-size: 0.875rem; font-weight: 500;">Shared Expense Categories</div>
+            <div style="font-size: 0.75rem; color: var(--neutral-500);">Automatically mark these as "Shared"</div>
+          </div>
+          <button class="btn btn-secondary btn-sm">Configure</button>
+        </div>
+
+        <div class="permission-toggle">
+          <div>
+            <div style="font-size: 0.875rem; font-weight: 500;">Contribution Split</div>
+            <div style="font-size: 0.75rem; color: var(--neutral-500);">How to divide shared expenses</div>
+          </div>
+          <select style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+            <option>50/50 Split</option>
+            <option>Proportional to Income</option>
+            <option>Custom</option>
+          </select>
+        </div>
+
+        <div class="permission-toggle">
+          <div>
+            <div style="font-size: 0.875rem; font-weight: 500;">Notification Preferences</div>
+            <div style="font-size: 0.75rem; color: var(--neutral-500);">Alert household on large transactions</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked onchange="alert('Notification setting updated')">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- AI Insight -->
+      <div class="ai-insight" style="margin-top: var(--space-8);">
+        <div class="ai-insight-header">
+          <span>💡</span>
+          <span>Household Budget Tip</span>
+        </div>
+        <div class="ai-insight-content" style="margin: 0;">
+          <p style="font-size: 0.875rem; margin-bottom: var(--space-3);">
+            <strong>Communication is key!</strong> Set up regular "money dates" to review your household budget together.
+          </p>
+          <p style="font-size: 0.875rem;">
+            Consider using the "proportional to income" split for fairness if partners earn different amounts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Back Button -->
+      <div style="text-align: center; margin-top: var(--space-8);">
+        <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">
+          Back to Dashboard
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showInviteModal() {
+      const email = prompt('Enter email address to invite:', 'partner@email.com');
+      if (email) {
+        alert(`Invitation sent to ${email}!\n\nThey'll receive an email with a link to join your household budget.`);
+      }
+    }
+  </script>
+</body>
+</html>
+

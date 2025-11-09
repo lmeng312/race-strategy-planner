@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Correlations - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .correlation-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-4);
+    }
+    
+    .correlation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    
+    .correlation-strength {
+      height: 8px;
+      background: var(--neutral-200);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: var(--space-3) 0;
+    }
+    
+    .correlation-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .correlation-fill.strong {
+      background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+    }
+    
+    .correlation-fill.moderate {
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+    }
+    
+    .correlation-fill.weak {
+      background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+    }
+    
+    .chart-small {
+      height: 200px;
+      margin-top: var(--space-3);
+      display: none;
+    }
+    
+    .chart-small.show {
+      display: block;
+    }
+    
+    .insight-box {
+      padding: var(--space-4);
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--info);
+      margin-top: var(--space-3);
+    }
+    
+    .factor-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--primary-500);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      margin-right: var(--space-3);
+    }
+    
+    .correlation-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+    
+    .expand-btn {
+      padding: var(--space-2) var(--space-3);
+      background: var(--neutral-100);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    
+    .expand-btn:hover {
+      background: var(--neutral-200);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 Health Tracker</div>
+      <div class="household-switcher">
+        <button class="household-switch-btn" onclick="window.location.href='health-dashboard.html'">Today</button>
+        <button class="household-switch-btn" onclick="window.location.href='performance-trends.html'">Performance</button>
+        <button class="household-switch-btn active">Correlations</button>
+        <button class="household-switch-btn" onclick="window.location.href='weekly-insights.html'">This Week</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+        <option>Running Performance</option>
+        <option>Cycling Performance</option>
+        <option>Recovery Quality</option>
+        <option>Training Consistency</option>
+      </select>
+      <button class="btn btn-secondary btn-sm">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    
+    <div style="margin-bottom: var(--space-6);">
+      <h1 style="margin-bottom: var(--space-2);">Performance Correlations</h1>
+      <p style="color: var(--neutral-600); font-size: 1.125rem;">
+        What leads to your best running performances?
+      </p>
+      <div style="margin-top: var(--space-3); padding: var(--space-3); background: var(--neutral-100); border-radius: var(--radius-md);">
+        <span style="font-size: 0.875rem; color: var(--neutral-600);">
+          📊 Analysis based on <strong>38 runs</strong> over the last <strong>90 days</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Top Factors Summary -->
+    <div style="padding: var(--space-6); background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: var(--radius-lg); border: 2px solid var(--warning); margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4); color: var(--neutral-900);">💡 Actionable Insights</h2>
+      <div style="color: var(--neutral-700); line-height: 1.8;">
+        Your best running performances occur when you:
+        <ul style="margin: var(--space-3) 0 0 var(--space-6);">
+          <li style="margin-bottom: var(--space-2);"><strong>Sleep 8+ hours</strong> (essential - 12% faster pace)</li>
+          <li style="margin-bottom: var(--space-2);"><strong>Take a rest day within last 2 days</strong> (performance declines after 3+ consecutive days)</li>
+          <li style="margin-bottom: var(--space-2);"><strong>Run in the morning</strong> (6-9am runs are 6% faster than evening)</li>
+          <li style="margin-bottom: var(--space-2);"><strong>Have HRV > 65ms</strong> (indicates good recovery)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Detailed Correlation Analysis -->
+    <h2 style="margin-bottom: var(--space-4);">Top Factors (Ranked by Impact)</h2>
+
+    <!-- Factor 1: Sleep -->
+    <div class="correlation-card">
+      <div class="correlation-header">
+        <div style="display: flex; align-items: center;">
+          <div class="factor-rank">1</div>
+          <div>
+            <h3 style="margin: 0 0 var(--space-1) 0;">💤 Sleep Duration</h3>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Best performances after 8+ hours sleep
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="correlation-value" style="color: var(--success);">r = 0.68</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500);">Strong 💪</div>
+        </div>
+      </div>
+      
+      <div class="correlation-strength">
+        <div class="correlation-fill strong" style="width: 85%;"></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin: var(--space-3) 0;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Your 5 fastest runs
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--success);">
+            8.2h avg sleep
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Your 5 slowest runs
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--danger);">
+            6.4h avg sleep
+          </div>
+        </div>
+      </div>
+      
+      <button class="expand-btn" onclick="toggleChart('sleep-chart')">📊 Show detailed chart</button>
+      
+      <div id="sleep-chart" class="chart-small">
+        <canvas id="sleepScatter"></canvas>
+      </div>
+      
+      <div class="insight-box">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          Key Finding
+        </div>
+        <div style="color: var(--neutral-700);">
+          You run <strong>12% faster</strong> after sleeping 8+ hours compared to 6-7 hours. This is your #1 performance factor. Prioritize sleep before important workouts or races.
+        </div>
+      </div>
+    </div>
+
+    <!-- Factor 2: HRV -->
+    <div class="correlation-card">
+      <div class="correlation-header">
+        <div style="display: flex; align-items: center;">
+          <div class="factor-rank">2</div>
+          <div>
+            <h3 style="margin: 0 0 var(--space-1) 0;">❤️ Heart Rate Variability (HRV)</h3>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Faster pace when HRV > 65ms
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="correlation-value" style="color: var(--success);">r = 0.54</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500);">Moderate 💪</div>
+        </div>
+      </div>
+      
+      <div class="correlation-strength">
+        <div class="correlation-fill moderate" style="width: 67%;"></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin: var(--space-3) 0;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Runs with HRV > 65ms
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--success);">
+            5:28 /km pace
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Runs with HRV < 55ms
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--danger);">
+            5:56 /km pace
+          </div>
+        </div>
+      </div>
+      
+      <button class="expand-btn" onclick="toggleChart('hrv-chart')">📊 Show detailed chart</button>
+      
+      <div id="hrv-chart" class="chart-small">
+        <canvas id="hrvScatter"></canvas>
+      </div>
+      
+      <div class="insight-box">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          Key Finding
+        </div>
+        <div style="color: var(--neutral-700);">
+          High HRV indicates good recovery. When your HRV is above 65ms, you run <strong>8% faster</strong> on average. Use HRV as a readiness indicator for hard workouts.
+        </div>
+      </div>
+    </div>
+
+    <!-- Factor 3: Days Since Rest -->
+    <div class="correlation-card">
+      <div class="correlation-header">
+        <div style="display: flex; align-items: center;">
+          <div class="factor-rank">3</div>
+          <div>
+            <h3 style="margin: 0 0 var(--space-1) 0;">🛌 Days Since Last Rest</h3>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Performance declines after 3+ consecutive training days
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="correlation-value" style="color: var(--warning);">r = -0.48</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500);">Moderate ⚠️</div>
+        </div>
+      </div>
+      
+      <div class="correlation-strength">
+        <div class="correlation-fill moderate" style="width: 60%;"></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin: var(--space-3) 0;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            After 1 rest day
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--success);">
+            5:32 /km
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            After 2 days training
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--neutral-600);">
+            5:42 /km
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            After 4+ days training
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--danger);">
+            6:05 /km
+          </div>
+        </div>
+      </div>
+      
+      <div class="insight-box">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          Key Finding
+        </div>
+        <div style="color: var(--neutral-700);">
+          Your pace is fastest within 1-2 days of a rest day. After 4+ consecutive training days, your pace slows by <strong>10%</strong>. Build rest days into your weekly schedule.
+        </div>
+      </div>
+    </div>
+
+    <!-- Factor 4: Time of Day -->
+    <div class="correlation-card">
+      <div class="correlation-header">
+        <div style="display: flex; align-items: center;">
+          <div class="factor-rank">4</div>
+          <div>
+            <h3 style="margin: 0 0 var(--space-1) 0;">🌅 Time of Day</h3>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Morning runs (6-9am) are faster
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="correlation-value" style="color: var(--info);">r = 0.42</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500);">Moderate</div>
+        </div>
+      </div>
+      
+      <div class="correlation-strength">
+        <div class="correlation-fill weak" style="width: 52%;"></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin: var(--space-3) 0;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Morning (6-9am)
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--success);">
+            5:35 /km
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Afternoon (12-3pm)
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--neutral-600);">
+            5:48 /km
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Evening (5-8pm)
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--warning);">
+            5:56 /km
+          </div>
+        </div>
+      </div>
+      
+      <div class="insight-box">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          Key Finding
+        </div>
+        <div style="color: var(--neutral-700);">
+          You run <strong>6% faster</strong> in the morning compared to evening. This could be due to better hydration, cooler temperatures, or mental freshness. Schedule quality workouts for the morning when possible.
+        </div>
+      </div>
+    </div>
+
+    <!-- Factor 5: Nutrition -->
+    <div class="correlation-card">
+      <div class="correlation-header">
+        <div style="display: flex; align-items: center;">
+          <div class="factor-rank">5</div>
+          <div>
+            <h3 style="margin: 0 0 var(--space-1) 0;">🍝 Carbohydrate Intake</h3>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Higher carbs the night before improves pace
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="correlation-value" style="color: var(--info);">r = 0.35</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500);">Weak-Moderate</div>
+        </div>
+      </div>
+      
+      <div class="correlation-strength">
+        <div class="correlation-fill weak" style="width: 44%;"></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin: var(--space-3) 0;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            High carb dinner (>150g)
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--success);">
+            5:38 /km
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Low carb dinner (<100g)
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--warning);">
+            5:52 /km
+          </div>
+        </div>
+      </div>
+      
+      <div class="insight-box">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          Key Finding
+        </div>
+        <div style="color: var(--neutral-700);">
+          Adequate carbohydrate the night before improves next-day performance by <strong>4%</strong>. Ensure you're properly fueled for quality workouts, especially for runs > 10km.
+        </div>
+      </div>
+    </div>
+
+    <!-- Pattern Discovery Section -->
+    <div style="margin-top: var(--space-8); padding: var(--space-6); background: white; border-radius: var(--radius-lg); border: 2px solid var(--primary-500);">
+      <h2 style="margin-bottom: var(--space-4);">🔍 Pattern Discovery</h2>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <h4 style="color: var(--primary-600); margin-bottom: var(--space-2);">Best Day of Week</h4>
+        <div style="color: var(--neutral-700); line-height: 1.7;">
+          <strong>Tuesday</strong> is your fastest day on average (5:25/km), likely because Monday is your rest day. Consider scheduling quality workouts on Tuesdays.
+        </div>
+      </div>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <h4 style="color: var(--primary-600); margin-bottom: var(--space-2);">Optimal Training Pattern</h4>
+        <div style="color: var(--neutral-700); line-height: 1.7;">
+          Your PRs follow a pattern: <strong>Rest → Hard → Easy → Moderate</strong>. This 4-day cycle seems to work well for you.
+        </div>
+      </div>
+      
+      <div>
+        <h4 style="color: var(--primary-600); margin-bottom: var(--space-2);">Weather Impact</h4>
+        <div style="color: var(--neutral-700); line-height: 1.7;">
+          Your pace improves by 3% in temperatures between 10-15°C compared to >20°C. Plan longer runs for cooler conditions.
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Sleep vs Pace scatter plot
+    const sleepData = [
+      {x: 6.0, y: 6.2}, {x: 6.2, y: 6.0}, {x: 6.5, y: 5.9}, {x: 6.8, y: 5.8},
+      {x: 7.0, y: 5.85}, {x: 7.2, y: 5.75}, {x: 7.5, y: 5.7}, {x: 7.8, y: 5.55},
+      {x: 8.0, y: 5.5}, {x: 8.2, y: 5.4}, {x: 8.5, y: 5.35}, {x: 8.8, y: 5.3}
+    ];
+    
+    // HRV vs Pace scatter plot
+    const hrvData = [
+      {x: 45, y: 6.1}, {x: 48, y: 6.0}, {x: 52, y: 5.95}, {x: 55, y: 5.85},
+      {x: 58, y: 5.75}, {x: 62, y: 5.65}, {x: 65, y: 5.55}, {x: 68, y: 5.45},
+      {x: 70, y: 5.4}, {x: 72, y: 5.35}, {x: 75, y: 5.3}
+    ];
+    
+    function createScatterChart(canvasId, data, xLabel, yLabel) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      return new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Individual Runs',
+            data: data,
+            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+            borderColor: '#3B82F6',
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: xLabel
+              }
+            },
+            y: {
+              reverse: true,
+              title: {
+                display: true,
+                text: yLabel
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    function toggleChart(chartId) {
+      const chart = document.getElementById(chartId);
+      const isShown = chart.classList.contains('show');
+      
+      if (!isShown) {
+        chart.classList.add('show');
+        
+        // Initialize chart on first show
+        if (chartId === 'sleep-chart' && !chart.dataset.initialized) {
+          createScatterChart('sleepScatter', sleepData, 'Sleep (hours)', 'Pace (min/km)');
+          chart.dataset.initialized = 'true';
+        } else if (chartId === 'hrv-chart' && !chart.dataset.initialized) {
+          createScatterChart('hrvScatter', hrvData, 'HRV (ms)', 'Pace (min/km)');
+          chart.dataset.initialized = 'true';
+        }
+        
+        event.target.textContent = '📊 Hide chart';
+      } else {
+        chart.classList.remove('show');
+        event.target.textContent = '📊 Show detailed chart';
+      }
+    }
+  </script>
+</body>
+</html>
+
+

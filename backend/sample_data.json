@@ -1,0 +1,197 @@
+{
+  "description": "Sample health data for testing the AI Health Tracker",
+  "user_id": "test_user_001",
+  "date_range_start": "2024-09-20",
+  "date_range_end": "2024-10-20",
+  "workouts": [
+    {
+      "date": "2024-09-20",
+      "activity_type": "running",
+      "duration_min": 30,
+      "distance_km": 5.0,
+      "avg_pace_min_per_km": 6.2,
+      "avg_hr_bpm": 155,
+      "calories_burned": 350
+    },
+    {
+      "date": "2024-09-22",
+      "activity_type": "running",
+      "duration_min": 35,
+      "distance_km": 6.0,
+      "avg_pace_min_per_km": 6.0,
+      "avg_hr_bpm": 152,
+      "calories_burned": 420
+    },
+    {
+      "date": "2024-09-24",
+      "activity_type": "cycling",
+      "duration_min": 60,
+      "distance_km": 20.0,
+      "avg_speed_kph": 20.0,
+      "avg_hr_bpm": 140,
+      "calories_burned": 500
+    },
+    {
+      "date": "2024-09-26",
+      "activity_type": "running",
+      "duration_min": 40,
+      "distance_km": 7.0,
+      "avg_pace_min_per_km": 5.9,
+      "avg_hr_bpm": 150,
+      "calories_burned": 490
+    },
+    {
+      "date": "2024-09-28",
+      "activity_type": "strength",
+      "duration_min": 45,
+      "calories_burned": 300
+    },
+    {
+      "date": "2024-10-01",
+      "activity_type": "running",
+      "duration_min": 30,
+      "distance_km": 5.5,
+      "avg_pace_min_per_km": 5.7,
+      "avg_hr_bpm": 148,
+      "calories_burned": 385
+    },
+    {
+      "date": "2024-10-03",
+      "activity_type": "running",
+      "duration_min": 45,
+      "distance_km": 8.0,
+      "avg_pace_min_per_km": 5.6,
+      "avg_hr_bpm": 147,
+      "calories_burned": 560
+    },
+    {
+      "date": "2024-10-05",
+      "activity_type": "cycling",
+      "duration_min": 75,
+      "distance_km": 25.0,
+      "avg_speed_kph": 20.0,
+      "avg_hr_bpm": 138,
+      "calories_burned": 625
+    },
+    {
+      "date": "2024-10-08",
+      "activity_type": "running",
+      "duration_min": 35,
+      "distance_km": 6.5,
+      "avg_pace_min_per_km": 5.5,
+      "avg_hr_bpm": 145,
+      "calories_burned": 455
+    },
+    {
+      "date": "2024-10-10",
+      "activity_type": "running",
+      "duration_min": 50,
+      "distance_km": 10.0,
+      "avg_pace_min_per_km": 5.4,
+      "avg_hr_bpm": 150,
+      "calories_burned": 700
+    },
+    {
+      "date": "2024-10-12",
+      "activity_type": "strength",
+      "duration_min": 50,
+      "calories_burned": 350
+    },
+    {
+      "date": "2024-10-15",
+      "activity_type": "running",
+      "duration_min": 40,
+      "distance_km": 7.5,
+      "avg_pace_min_per_km": 5.3,
+      "avg_hr_bpm": 145,
+      "calories_burned": 525
+    },
+    {
+      "date": "2024-10-17",
+      "activity_type": "running",
+      "duration_min": 30,
+      "distance_km": 5.5,
+      "avg_pace_min_per_km": 5.2,
+      "avg_hr_bpm": 143,
+      "calories_burned": 385
+    },
+    {
+      "date": "2024-10-19",
+      "activity_type": "cycling",
+      "duration_min": 60,
+      "distance_km": 22.0,
+      "avg_speed_kph": 22.0,
+      "avg_hr_bpm": 135,
+      "calories_burned": 550
+    }
+  ],
+  "recovery": [
+    {"date": "2024-09-20", "sleep_hours": 7.5, "hrv_ms": 58, "rhr_bpm": 52, "perceived_energy": 7},
+    {"date": "2024-09-21", "sleep_hours": 8.0, "hrv_ms": 62, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-09-22", "sleep_hours": 7.0, "hrv_ms": 55, "rhr_bpm": 53, "perceived_energy": 6},
+    {"date": "2024-09-23", "sleep_hours": 8.5, "hrv_ms": 68, "rhr_bpm": 48, "perceived_energy": 9},
+    {"date": "2024-09-24", "sleep_hours": 7.5, "hrv_ms": 60, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-09-25", "sleep_hours": 6.5, "hrv_ms": 52, "rhr_bpm": 54, "perceived_energy": 5},
+    {"date": "2024-09-26", "sleep_hours": 8.0, "hrv_ms": 65, "rhr_bpm": 49, "perceived_energy": 8},
+    {"date": "2024-09-27", "sleep_hours": 7.5, "hrv_ms": 61, "rhr_bpm": 51, "perceived_energy": 7},
+    {"date": "2024-09-28", "sleep_hours": 7.0, "hrv_ms": 57, "rhr_bpm": 52, "perceived_energy": 7},
+    {"date": "2024-09-29", "sleep_hours": 9.0, "hrv_ms": 72, "rhr_bpm": 47, "perceived_energy": 9},
+    {"date": "2024-09-30", "sleep_hours": 8.0, "hrv_ms": 64, "rhr_bpm": 49, "perceived_energy": 8},
+    {"date": "2024-10-01", "sleep_hours": 7.5, "hrv_ms": 59, "rhr_bpm": 51, "perceived_energy": 7},
+    {"date": "2024-10-02", "sleep_hours": 8.5, "hrv_ms": 66, "rhr_bpm": 48, "perceived_energy": 9},
+    {"date": "2024-10-03", "sleep_hours": 7.0, "hrv_ms": 54, "rhr_bpm": 53, "perceived_energy": 6},
+    {"date": "2024-10-04", "sleep_hours": 8.0, "hrv_ms": 63, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-10-05", "sleep_hours": 7.5, "hrv_ms": 60, "rhr_bpm": 51, "perceived_energy": 7},
+    {"date": "2024-10-06", "sleep_hours": 9.0, "hrv_ms": 70, "rhr_bpm": 47, "perceived_energy": 9},
+    {"date": "2024-10-07", "sleep_hours": 8.0, "hrv_ms": 65, "rhr_bpm": 49, "perceived_energy": 8},
+    {"date": "2024-10-08", "sleep_hours": 7.5, "hrv_ms": 61, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-10-09", "sleep_hours": 8.5, "hrv_ms": 67, "rhr_bpm": 48, "perceived_energy": 9},
+    {"date": "2024-10-10", "sleep_hours": 6.5, "hrv_ms": 50, "rhr_bpm": 55, "perceived_energy": 5},
+    {"date": "2024-10-11", "sleep_hours": 8.0, "hrv_ms": 64, "rhr_bpm": 49, "perceived_energy": 8},
+    {"date": "2024-10-12", "sleep_hours": 7.5, "hrv_ms": 59, "rhr_bpm": 51, "perceived_energy": 7},
+    {"date": "2024-10-13", "sleep_hours": 9.0, "hrv_ms": 73, "rhr_bpm": 46, "perceived_energy": 10},
+    {"date": "2024-10-14", "sleep_hours": 8.0, "hrv_ms": 66, "rhr_bpm": 48, "perceived_energy": 9},
+    {"date": "2024-10-15", "sleep_hours": 7.5, "hrv_ms": 62, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-10-16", "sleep_hours": 8.5, "hrv_ms": 68, "rhr_bpm": 47, "perceived_energy": 9},
+    {"date": "2024-10-17", "sleep_hours": 7.0, "hrv_ms": 56, "rhr_bpm": 52, "perceived_energy": 6},
+    {"date": "2024-10-18", "sleep_hours": 8.0, "hrv_ms": 64, "rhr_bpm": 49, "perceived_energy": 8},
+    {"date": "2024-10-19", "sleep_hours": 7.5, "hrv_ms": 60, "rhr_bpm": 50, "perceived_energy": 8},
+    {"date": "2024-10-20", "sleep_hours": 8.5, "hrv_ms": 69, "rhr_bpm": 48, "perceived_energy": 9}
+  ],
+  "nutrition": [
+    {"date": "2024-09-20", "calories": 2200, "protein_g": 120, "carbs_g": 280, "fat_g": 70, "method": "manual"},
+    {"date": "2024-09-21", "calories": 2100, "protein_g": 115, "carbs_g": 270, "fat_g": 65, "method": "manual"},
+    {"date": "2024-09-22", "calories": 2300, "protein_g": 130, "carbs_g": 290, "fat_g": 75, "method": "manual"},
+    {"date": "2024-09-23", "calories": 2000, "protein_g": 110, "carbs_g": 250, "fat_g": 65, "method": "manual"},
+    {"date": "2024-09-24", "calories": 2400, "protein_g": 135, "carbs_g": 300, "fat_g": 80, "method": "manual"},
+    {"date": "2024-09-25", "calories": 2100, "protein_g": 115, "carbs_g": 270, "fat_g": 70, "method": "manual"},
+    {"date": "2024-09-26", "calories": 2250, "protein_g": 125, "carbs_g": 285, "fat_g": 72, "method": "manual"},
+    {"date": "2024-09-27", "calories": 2150, "protein_g": 118, "carbs_g": 275, "fat_g": 68, "method": "manual"},
+    {"date": "2024-09-28", "calories": 2300, "protein_g": 130, "carbs_g": 290, "fat_g": 75, "method": "manual"},
+    {"date": "2024-09-29", "calories": 2000, "protein_g": 110, "carbs_g": 250, "fat_g": 65, "method": "manual"},
+    {"date": "2024-09-30", "calories": 2200, "protein_g": 120, "carbs_g": 280, "fat_g": 70, "method": "manual"},
+    {"date": "2024-10-01", "calories": 2250, "protein_g": 125, "carbs_g": 285, "fat_g": 72, "method": "manual"},
+    {"date": "2024-10-02", "calories": 2100, "protein_g": 115, "carbs_g": 270, "fat_g": 68, "method": "manual"},
+    {"date": "2024-10-03", "calories": 2350, "protein_g": 132, "carbs_g": 295, "fat_g": 78, "method": "manual"},
+    {"date": "2024-10-04", "calories": 2150, "protein_g": 118, "carbs_g": 275, "fat_g": 70, "method": "manual"},
+    {"date": "2024-10-05", "calories": 2400, "protein_g": 135, "carbs_g": 300, "fat_g": 80, "method": "manual"},
+    {"date": "2024-10-06", "calories": 2000, "protein_g": 110, "carbs_g": 250, "fat_g": 65, "method": "manual"},
+    {"date": "2024-10-07", "calories": 2200, "protein_g": 120, "carbs_g": 280, "fat_g": 70, "method": "manual"},
+    {"date": "2024-10-08", "calories": 2250, "protein_g": 125, "carbs_g": 285, "fat_g": 72, "method": "manual"},
+    {"date": "2024-10-09", "calories": 2100, "protein_g": 115, "carbs_g": 270, "fat_g": 68, "method": "manual"},
+    {"date": "2024-10-10", "calories": 2450, "protein_g": 140, "carbs_g": 310, "fat_g": 82, "method": "manual"},
+    {"date": "2024-10-11", "calories": 2150, "protein_g": 118, "carbs_g": 275, "fat_g": 70, "method": "manual"},
+    {"date": "2024-10-12", "calories": 2300, "protein_g": 130, "carbs_g": 290, "fat_g": 75, "method": "manual"},
+    {"date": "2024-10-13", "calories": 2000, "protein_g": 110, "carbs_g": 250, "fat_g": 65, "method": "manual"},
+    {"date": "2024-10-14", "calories": 2200, "protein_g": 120, "carbs_g": 280, "fat_g": 70, "method": "manual"},
+    {"date": "2024-10-15", "calories": 2250, "protein_g": 125, "carbs_g": 285, "fat_g": 72, "method": "manual"}
+  ],
+  "goals": {
+    "weekly_runs": 3,
+    "target_weekly_distance_km": 25,
+    "target_pace_min_per_km": 5.0,
+    "target_sleep_hours": 8.0
+  }
+}
+
+

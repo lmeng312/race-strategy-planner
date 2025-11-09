@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>AI Health Insights - Fitness Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #FAFF00;
+      --primary-dark: #D4FF00;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      --black: #000000;
+      --dark-card: #1F1F1F;
+      --dark-card-hover: #2A2A2A;
+      --neutral-50: #F9FAFB;
+      --neutral-100: #F3F4F6;
+      --neutral-200: #E5E7EB;
+      --neutral-700: #B0B0B0;
+      --neutral-800: #808080;
+      --neutral-900: #FFFFFF;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--black);
+      color: var(--neutral-900);
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: transparent;
+      border-bottom: none;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      background: rgba(50, 50, 50, 0.6);
+      backdrop-filter: blur(10px);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+    }
+
+    .btn {
+      padding: 0.625rem 1.5rem;
+      border-radius: 50px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--black);
+      box-shadow: 0 0 20px rgba(250, 255, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 30px rgba(250, 255, 0, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--neutral-700);
+    }
+
+    .btn-secondary:hover {
+      color: var(--neutral-900);
+    }
+
+    .btn-icon {
+      background: transparent;
+      color: var(--neutral-500);
+      border: none;
+      padding: 0.5rem;
+      font-size: 1.25rem;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-icon:hover {
+      background: var(--neutral-100);
+      color: var(--neutral-700);
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      width: 100%;
+    }
+
+    .ai-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .ai-header h2 {
+      font-size: 2rem;
+      color: var(--neutral-900);
+      margin-bottom: 0.5rem;
+    }
+
+    .ai-header p {
+      color: var(--neutral-700);
+      font-size: 1.125rem;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 300px);
+    }
+
+    .message {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .message.user .message-avatar {
+      background: var(--primary);
+      color: white;
+    }
+
+    .message.ai .message-avatar {
+      background: var(--neutral-200);
+      color: var(--neutral-700);
+    }
+
+    .message-content {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      max-width: 70%;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .message-content p {
+      margin: 0;
+    }
+
+    .message-content strong {
+      color: var(--neutral-900);
+      font-weight: 600;
+    }
+
+    .message.user .message-content {
+      background: var(--primary);
+      color: var(--black);
+      border: none;
+    }
+
+    .message.user .message-content strong {
+      color: var(--black);
+    }
+
+    .message-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn-stop, .btn-regenerate {
+      transition: all 0.2s ease;
+    }
+
+    .btn-stop:hover {
+      background: #DC2626 !important;
+    }
+
+    .btn-regenerate:hover {
+      background: var(--neutral-300) !important;
+    }
+
+    .chat-input-container {
+      padding: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--dark-card-hover);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--neutral-900);
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(250, 255, 0, 0.15);
+    }
+
+    .send-button {
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: var(--black);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      box-shadow: 0 0 20px rgba(250, 255, 0, 0.3);
+    }
+
+    .send-button:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 30px rgba(250, 255, 0, 0.5);
+    }
+
+    .send-button:disabled {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--neutral-800);
+      cursor: not-allowed;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--neutral-600);
+      font-size: 0.875rem;
+    }
+
+    .loading-dots {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--neutral-400);
+      animation: loading 1.4s infinite ease-in-out both;
+    }
+
+    .loading-dots:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dots:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes loading {
+      0%, 80%, 100% {
+        transform: scale(0);
+      }
+      40% {
+        transform: scale(1);
+      }
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .quick-action {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: var(--neutral-700);
+    }
+
+    .quick-action:hover {
+      background: var(--primary);
+      color: var(--black);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .error-message {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .welcome-message {
+      text-align: center;
+      padding: 2rem;
+      color: var(--neutral-600);
+    }
+
+    .welcome-message h3 {
+      color: var(--neutral-900);
+      margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1rem;
+      }
+      
+      .chat-messages {
+        padding: 1rem;
+      }
+      
+      .message-content {
+        max-width: 85%;
+      }
+      
+      .chat-input-container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <a href="/" class="btn btn-secondary">← Return to Overview</a>
+      <a href="/upload.html" class="btn btn-secondary">Fitness & Nutrition Data</a>
+      <a href="/settings.html" class="btn btn-secondary">Settings</a>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="chat-container">
+      <div class="chat-messages" id="chat-messages">
+        <div class="welcome-message">
+          <h3>🤖 Welcome to AI Health Insights!</h3>
+          <p>I can help you analyze your training data, nutrition patterns, and provide personalized recommendations.</p>
+        </div>
+        
+        <div class="quick-actions">
+          <div class="quick-action" onclick="askQuickQuestion('How is my running pace trending?')">📈 Pace Trends</div>
+          <div class="quick-action" onclick="askQuickQuestion('What should I focus on for better nutrition?')">🥗 Nutrition Tips</div>
+          <div class="quick-action" onclick="askQuickQuestion('How many calories should I eat today?')">🔥 Calorie Goals</div>
+          <div class="quick-action" onclick="askQuickQuestion('What workouts should I do this week?')">💪 Workout Plan</div>
+          <div class="quick-action" onclick="askQuickQuestion('Analyze my recent performance')">🧠 Full Analysis</div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <div class="chat-input-wrapper">
+          <textarea 
+            id="chat-input" 
+            class="chat-input" 
+            placeholder="Ask me about your fitness data, trends, or get personalized recommendations..."
+            rows="1"
+          ></textarea>
+          <button id="send-button" class="send-button" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.replace(':8000', ':8001');
+    let currentUserData = null;
+    let isLoading = false;
+    let currentRequestController = null;
+
+    // Auto-resize textarea
+    const chatInput = document.getElementById('chat-input');
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    // Send message on Enter (but allow Shift+Enter for new lines)
+    chatInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    function askQuickQuestion(question) {
+      chatInput.value = question;
+      sendMessage();
+    }
+
+    function formatMessage(content) {
+      // Convert basic markdown-style formatting to HTML
+      let formatted = content;
+      
+      // Bold text (**text**)
+      formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      
+      // Bullet points (• or -)
+      formatted = formatted.replace(/^[•\-]\s+(.+)$/gm, '<div style="margin-left: 1rem; margin-bottom: 0.25rem;">• $1</div>');
+      
+      // Line breaks (double newline to paragraph)
+      formatted = formatted.split('\n\n').map(para => para.trim()).filter(p => p).join('</p><p style="margin-bottom: 0.5rem;">');
+      formatted = '<p style="margin-bottom: 0.5rem;">' + formatted + '</p>';
+      
+      // Highlight numbers and percentages
+      formatted = formatted.replace(/(\d+\.?\d*%?)\s*(miles|mi|km|cal|g|lbs|kg|hours?|min|bpm)/gi, 
+        '<span style="color: var(--primary); font-weight: 600;">$1 $2</span>');
+      
+      return formatted;
+    }
+
+    function addMessage(content, isUser = false, isLoading = false, messageId = null) {
+      const chatMessages = document.getElementById('chat-messages');
+      
+      // Remove welcome message if it exists
+      const welcomeMessage = chatMessages.querySelector('.welcome-message');
+      if (welcomeMessage) {
+        welcomeMessage.remove();
+      }
+
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+      if (messageId) {
+        messageDiv.setAttribute('data-message-id', messageId);
+      }
+      
+      const avatar = document.createElement('div');
+      avatar.className = 'message-avatar';
+      avatar.textContent = isUser ? 'You' : 'AI';
+      
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+      
+      if (isLoading) {
+        contentDiv.innerHTML = `
+          <div class="loading">
+            <span>Analyzing your data</span>
+            <div class="loading-dots"></div>
+            <div class="loading-dots"></div>
+            <div class="loading-dots"></div>
+          </div>
+          <div class="message-actions" style="margin-top: 0.75rem;">
+            <button class="btn-stop" onclick="stopCurrentRequest()" style="background: var(--danger); color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">⏹️ Stop</button>
+          </div>
+        `;
+      } else {
+        if (isUser) {
+          contentDiv.textContent = content;
+        } else {
+          // Format AI responses with markdown-like styling
+          contentDiv.innerHTML = formatMessage(content);
+          
+          // Add regenerate button for AI responses
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'message-actions';
+          actionsDiv.style.marginTop = '0.75rem';
+          actionsDiv.innerHTML = `
+            <button class="btn-regenerate" onclick="regenerateResponse('${messageId || Date.now()}')" style="background: var(--neutral-200); color: var(--neutral-700); border: none; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-right: 0.5rem;">🔄 Regenerate</button>
+          `;
+          contentDiv.appendChild(actionsDiv);
+        }
+      }
+      
+      messageDiv.appendChild(avatar);
+      messageDiv.appendChild(contentDiv);
+      chatMessages.appendChild(messageDiv);
+      
+      // Scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      return messageDiv;
+    }
+
+    let lastQuestion = null;
+    let lastMessageId = null;
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      
+      if (!message || isLoading) return;
+      
+      // Clear input
+      input.value = '';
+      input.style.height = 'auto';
+      
+      // Store question for regeneration
+      lastQuestion = message;
+      lastMessageId = Date.now().toString();
+      
+      // Add user message
+      addMessage(message, true);
+      
+      // Show loading
+      const loadingMessage = addMessage('', false, true, lastMessageId);
+      
+      try {
+        isLoading = true;
+        
+        // Load user data if not already loaded
+        if (!currentUserData) {
+          await loadUserData();
+        }
+        
+        if (!currentUserData) {
+          throw new Error('Unable to load your health data');
+        }
+        
+        // Create abort controller for this request
+        currentRequestController = new AbortController();
+        
+        // Send to AI
+        const response = await fetch(`${API_BASE}/api/ask-question`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            question: message,
+            user_data: currentUserData
+          }),
+          signal: currentRequestController.signal
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        // Replace loading message with AI response
+        loadingMessage.remove();
+        addMessage(result.answer, false, false, lastMessageId);
+        
+      } catch (error) {
+        console.error('Error sending message:', error);
+        
+        // Replace loading message with error (unless it was aborted)
+        loadingMessage.remove();
+        if (error.name === 'AbortError') {
+          addMessage('Request cancelled', false, false, lastMessageId);
+        } else {
+          addMessage(`Sorry, I encountered an error: ${error.message}. Please try again.`, false, false, lastMessageId);
+        }
+      } finally {
+        isLoading = false;
+        currentRequestController = null;
+      }
+    }
+
+    function stopCurrentRequest() {
+      if (currentRequestController) {
+        currentRequestController.abort();
+        console.log('Request cancelled by user');
+      }
+    }
+
+    async function regenerateResponse(messageId) {
+      if (!lastQuestion || isLoading) return;
+      
+      // Find the message to replace
+      const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+      if (!messageElement) return;
+      
+      // Remove the old AI response
+      messageElement.remove();
+      
+      // Show loading for regeneration
+      const loadingMessage = addMessage('', false, true, messageId);
+      
+      try {
+        isLoading = true;
+        
+        // Create abort controller for this request
+        currentRequestController = new AbortController();
+        
+        // Send the same question again
+        const response = await fetch(`${API_BASE}/api/ask-question`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            question: lastQuestion,
+            user_data: currentUserData
+          }),
+          signal: currentRequestController.signal
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        // Replace loading message with new AI response
+        loadingMessage.remove();
+        addMessage(result.answer, false, false, messageId);
+        
+      } catch (error) {
+        console.error('Error regenerating response:', error);
+        
+        // Replace loading message with error (unless it was aborted)
+        loadingMessage.remove();
+        if (error.name === 'AbortError') {
+          addMessage('Request cancelled', false, false, messageId);
+        } else {
+          addMessage(`Sorry, I encountered an error: ${error.message}. Please try again.`, false, false, messageId);
+        }
+      } finally {
+        isLoading = false;
+        currentRequestController = null;
+      }
+    }
+
+    async function loadUserData() {
+      try {
+        const response = await fetch('/backend/my_strava_data.json');
+        if (response.ok) {
+          currentUserData = await response.json();
+          console.log('✅ User data loaded for AI insights');
+        } else {
+          throw new Error('Could not load health data');
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+        throw error;
+      }
+    }
+
+    // Load user data on page load
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await loadUserData();
+      } catch (error) {
+        console.log('Could not load user data initially:', error);
+        // User can still try to ask questions, we'll load data when needed
+      }
+    });
+
+    async function suggestWorkout() {
+      const intent = document.getElementById('coach-intent').value.trim();
+      if (!intent) return;
+      const resEl = document.getElementById('coach-results');
+      resEl.innerHTML = '<div class="loading">Generating workout...</div>';
+      try {
+        const res = await fetch('/api/coach/workouts/suggest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request: intent })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed');
+        let html = `<div><strong>${data.title}</strong> • ${data.total_duration_min} min${data.focus ? ' • ' + data.focus : ''}</div>`;
+        if (Array.isArray(data.blocks)) {
+          html += '<ul style="margin-top:0.5rem; padding-left:1.25rem;">';
+          data.blocks.forEach(b => {
+            html += `<li><strong>${b.name}</strong> — ${b.duration_min} min<br><span style=\"color: var(--neutral-700)\">${b.instructions || ''}</span>`;
+            if (Array.isArray(b.exercises) && b.exercises.length) {
+              html += '<ul style="margin-top:0.25rem; padding-left:1.25rem;">';
+              b.exercises.forEach(ex => {
+                const cues = ex.cues ? ` — <span style=\"color: var(--neutral-700)\">${ex.cues}</span>` : '';
+                html += `<li>${ex.name || 'Exercise'}: ${ex.sets || 1}×${ex.reps || ''}${ex.tempo ? ` @ ${ex.tempo}`:''}${ex.rest_sec? ` • Rest ${ex.rest_sec}s`:''}${ex.rpe? ` • RPE ${ex.rpe}`:''}${cues}</li>`;
+              });
+              html += '</ul>';
+            }
+            html += '</li>';
+          });
+          html += '</ul>';
+        }
+        if (Array.isArray(data.more_about_this_plan) && data.more_about_this_plan.length) {
+          html += '<div style="margin-top:0.75rem;"><strong>More about this plan</strong><ul style="padding-left:1.25rem;">';
+          data.more_about_this_plan.slice(0,3).forEach(line => {
+            html += `<li>${line}</li>`;
+          });
+          html += '</ul></div>';
+        }
+        resEl.innerHTML = html;
+      } catch (e) {
+        resEl.innerHTML = `<div class="error-message">${e.message}</div>`;
+      }
+    }
+
+    async function suggestMeals() {
+      const intent = document.getElementById('coach-intent').value.toLowerCase();
+      // naive parse of workout type and duration
+      const durationMatch = intent.match(/(\d+)\s*min/);
+      const duration = durationMatch ? parseInt(durationMatch[1]) : 45;
+      const type = intent.includes('run') ? 'running' : intent.includes('cycle') ? 'cycling' : 'strength';
+      const resEl = document.getElementById('coach-results');
+      resEl.innerHTML = '<div class="loading">Suggesting meals...</div>';
+      try {
+        const res = await fetch('/api/coach/meals/suggest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workout_type: type, duration_min: duration, timing: 'both' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed');
+        function list(items, label){
+          if (!Array.isArray(items) || !items.length) return '';
+          let html = `<div style="margin-top:0.5rem;"><strong>${label}</strong><ul style=\"padding-left:1.25rem;\">`;
+          items.forEach(m => {
+            html += `<li><strong>${m.name}</strong> — ${m.calories} cal • P${m.protein_g} C${m.carbs_g} F${m.fat_g}${m.notes? ' • ' + m.notes: ''}</li>`;
+          });
+          html += '</ul></div>';
+          return html;
+        }
+        let html = '';
+        html += list(data.pre, 'Pre-workout');
+        html += list(data.post, 'Post-workout');
+        if (Array.isArray(data.more_about_this_plan) && data.more_about_this_plan.length) {
+          html += '<div style="margin-top:0.75rem;"><strong>More about this plan</strong><ul style="padding-left:1.25rem;">';
+          data.more_about_this_plan.slice(0,3).forEach(line => {
+            html += `<li>${line}</li>`;
+          });
+          html += '</ul></div>';
+        }
+        resEl.innerHTML = html || '<div>No suggestions available.</div>';
+      } catch (e) {
+        resEl.innerHTML = `<div class="error-message">${e.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

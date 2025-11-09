@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Data - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .upload-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .upload-zone {
+      border: 3px dashed var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-12);
+      text-align: center;
+      background: white;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .upload-zone:hover {
+      border-color: var(--primary-500);
+      background: var(--neutral-50);
+    }
+    
+    .upload-zone.dragover {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+      border-style: solid;
+    }
+    
+    .template-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    
+    .column-spec {
+      padding: var(--space-3);
+      background: var(--neutral-50);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+    
+    .required-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--danger);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: var(--space-2);
+    }
+    
+    .optional-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--neutral-400);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: var(--space-2);
+    }
+    
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    
+    .preview-table th {
+      background: var(--neutral-100);
+      padding: var(--space-2);
+      text-align: left;
+      border: 1px solid var(--neutral-300);
+      font-weight: 600;
+    }
+    
+    .preview-table td {
+      padding: var(--space-2);
+      border: 1px solid var(--neutral-200);
+    }
+    
+    .preview-table tr.error {
+      background: #FEE2E2;
+    }
+    
+    .preview-table tr.warning {
+      background: #FEF3C7;
+    }
+    
+    .validation-summary {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      margin-top: var(--space-4);
+    }
+    
+    .validation-summary.success {
+      background: #D1FAE5;
+      border: 2px solid var(--success);
+    }
+    
+    .validation-summary.warning {
+      background: #FEF3C7;
+      border: 2px solid var(--warning);
+    }
+    
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-8);
+    }
+    
+    .step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--neutral-200);
+      color: var(--neutral-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    
+    .step.active .step-number {
+      background: var(--primary-500);
+      color: white;
+    }
+    
+    .step.completed .step-number {
+      background: var(--success);
+      color: white;
+    }
+    
+    .step-arrow {
+      color: var(--neutral-300);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 Health Tracker</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='health-dashboard.html'">← Back to Dashboard</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container upload-container">
+    
+    <h1 style="text-align: center; margin-bottom: var(--space-2);">📁 Upload Your Fitness Data</h1>
+    <p style="text-align: center; color: var(--neutral-600); font-size: 1.125rem; margin-bottom: var(--space-8);">
+      Import data from CSV or Excel files to start tracking your health
+    </p>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+      <div class="step active">
+        <div class="step-number">1</div>
+        <span>Choose</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <span>Upload</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <span>Validate</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <span>Import</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Download Template -->
+    <div class="card" style="margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4);">Step 1: Get a Template</h2>
+      <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+        Download our CSV template with examples, or use exports from your fitness apps.
+      </p>
+      
+      <div class="template-card" style="margin-bottom: var(--space-3);">
+        <div style="font-size: 2rem;">📄</div>
+        <div style="flex: 1;">
+          <div style="font-weight: 600; margin-bottom: var(--space-1);">Health Tracker Template.csv</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            Includes column headers and sample data
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="downloadTemplate()">⬇️ Download Template</button>
+      </div>
+      
+      <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+        <h4 style="margin-bottom: var(--space-2);">Or use exports from:</h4>
+        <ul style="margin-left: var(--space-4); color: var(--neutral-700);">
+          <li style="margin-bottom: var(--space-1);"><strong>Strava:</strong> Activities → Export → Download as CSV</li>
+          <li style="margin-bottom: var(--space-1);"><strong>Garmin Connect:</strong> Reports → Export → CSV</li>
+          <li style="margin-bottom: var(--space-1);"><strong>Apple Health:</strong> Profile → Export All Health Data (convert XML to CSV)</li>
+          <li style="margin-bottom: var(--space-1);"><strong>MyFitnessPal:</strong> Settings → Export Data</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step 2: Upload File -->
+    <div class="card" style="margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4);">Step 2: Upload Your File</h2>
+      
+      <div id="uploadZone" class="upload-zone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 3rem; margin-bottom: var(--space-3);">📤</div>
+        <h3 style="margin-bottom: var(--space-2);">Drag & drop your file here</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">or click to browse</p>
+        <button class="btn btn-primary">Choose File</button>
+        <input type="file" id="fileInput" accept=".csv,.xlsx" style="display: none;" onchange="handleFileSelect(event)">
+        <div style="margin-top: var(--space-4); font-size: 0.875rem; color: var(--neutral-500);">
+          Supported: .csv, .xlsx • Max 10MB • Up to 10,000 rows
+        </div>
+      </div>
+    </div>
+
+    <!-- Column Specification -->
+    <div class="card" style="margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4);">📋 Required & Optional Columns</h2>
+      
+      <h4 style="margin-bottom: var(--space-3); color: var(--danger);">Required Columns:</h4>
+      <div class="column-spec">
+        <strong>date</strong> <span class="required-badge">REQUIRED</span>
+        <div style="color: var(--neutral-600); margin-top: var(--space-1);">
+          Format: YYYY-MM-DD (e.g., 2025-10-20)
+        </div>
+      </div>
+      <div class="column-spec">
+        <strong>activity_type</strong> <span class="required-badge">REQUIRED</span>
+        <div style="color: var(--neutral-600); margin-top: var(--space-1);">
+          Values: running, cycling, swimming, strength, walking, hiking, yoga, rest
+        </div>
+      </div>
+      
+      <h4 style="margin: var(--space-4) 0 var(--space-3) 0; color: var(--neutral-600);">Optional Columns (more data = better insights):</h4>
+      <div class="column-spec">
+        <strong>duration_min</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Workout duration in minutes</span>
+      </div>
+      <div class="column-spec">
+        <strong>distance_km</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Distance in kilometers</span>
+      </div>
+      <div class="column-spec">
+        <strong>avg_pace_min_per_km</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Average pace (e.g., 5.5 for 5:30/km)</span>
+      </div>
+      <div class="column-spec">
+        <strong>avg_hr_bpm</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Average heart rate (30-220 bpm)</span>
+      </div>
+      <div class="column-spec">
+        <strong>hrv_ms</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Heart rate variability (10-200 ms)</span>
+      </div>
+      <div class="column-spec">
+        <strong>sleep_hours</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Sleep duration (0-14 hours)</span>
+      </div>
+      <div class="column-spec">
+        <strong>calories_in</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Calories consumed</span>
+      </div>
+      <div class="column-spec">
+        <strong>calories_out</strong> <span class="optional-badge">OPTIONAL</span>
+        <span style="color: var(--neutral-600); margin-left: var(--space-2);">Calories burned</span>
+      </div>
+    </div>
+
+    <!-- Preview Section (Hidden until file uploaded) -->
+    <div id="previewSection" style="display: none;">
+      <div class="card" style="margin-bottom: var(--space-6);">
+        <h2 style="margin-bottom: var(--space-4);">Step 3: Validate & Preview</h2>
+        
+        <div id="validationSummary" class="validation-summary">
+          <!-- Filled by JS -->
+        </div>
+        
+        <h4 style="margin: var(--space-4) 0 var(--space-3) 0;">Data Preview (first 10 rows):</h4>
+        <div style="overflow-x: auto;">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Date</th>
+                <th>Activity Type</th>
+                <th>Duration</th>
+                <th>Distance</th>
+                <th>Pace</th>
+                <th>HR</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2 style="margin-bottom: var(--space-4);">Step 4: Confirm Import</h2>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+          Review the validation results above. You can proceed with valid rows and skip errors.
+        </p>
+        
+        <div style="display: flex; gap: var(--space-3);">
+          <button class="btn btn-primary" onclick="confirmImport()">✓ Import Valid Rows</button>
+          <button class="btn btn-secondary" onclick="cancelImport()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy Notice -->
+    <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md); margin-top: var(--space-6); text-align: center;">
+      <div style="font-size: 1.5rem; margin-bottom: var(--space-2);">🔒</div>
+      <div style="color: var(--neutral-700);">
+        <strong>Your data is secure.</strong> All uploads are encrypted and stored privately. We never share your data with third parties.
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Drag and drop handlers
+    const uploadZone = document.getElementById('uploadZone');
+    
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+    
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        handleFile(file);
+      }
+    }
+    
+    function handleFile(file) {
+      // Validate file
+      const validTypes = ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      
+      if (!validTypes.includes(file.type) && !file.name.endsWith('.csv') && !file.name.endsWith('.xlsx')) {
+        alert('Please upload a CSV or Excel file (.csv, .xlsx)');
+        return;
+      }
+      
+      if (file.size > maxSize) {
+        alert('File size exceeds 10MB limit');
+        return;
+      }
+      
+      // Show preview section
+      document.getElementById('previewSection').style.display = 'block';
+      document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+      
+      // Update step indicator
+      document.querySelectorAll('.step')[1].classList.add('completed');
+      document.querySelectorAll('.step')[2].classList.add('active');
+      
+      // Simulate file processing and validation
+      setTimeout(() => {
+        showValidationResults();
+      }, 1000);
+    }
+    
+    function showValidationResults() {
+      // Sample validation results
+      const totalRows = 245;
+      const validRows = 242;
+      const errorRows = 2;
+      const warningRows = 1;
+      
+      const summaryHTML = `
+        <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+          <div style="font-size: 2rem;">✓</div>
+          <div>
+            <h3 style="margin: 0; color: var(--success);">Validation Complete</h3>
+            <div style="color: var(--neutral-700); margin-top: var(--space-1);">
+              <strong>${validRows} rows</strong> ready to import
+            </div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-3);">
+          <div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">Total Rows</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--neutral-900);">${totalRows}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">Errors (skipped)</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${errorRows}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">Warnings</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">${warningRows}</div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('validationSummary').innerHTML = summaryHTML;
+      document.getElementById('validationSummary').className = 'validation-summary success';
+      
+      // Sample preview data
+      const previewData = [
+        { row: 1, date: '2025-10-20', type: 'running', duration: 32, distance: 5.2, pace: 5.57, hr: 152, status: '✓' },
+        { row: 2, date: '2025-10-19', type: 'cycling', duration: 65, distance: 32, pace: '-', hr: 145, status: '✓' },
+        { row: 3, date: '2025-10-18', type: 'rest', duration: '-', distance: '-', pace: '-', hr: '-', status: '✓' },
+        { row: 4, date: '2025-10-17', type: 'running', duration: 28, distance: 5.0, pace: 5.6, hr: 150, status: '✓' },
+        { row: 5, date: '2025-10-16', type: 'strength', duration: 45, distance: '-', pace: '-', hr: 128, status: '✓' },
+        { row: 6, date: '2025-10-15', type: 'running', duration: 22, distance: 5.0, pace: 4.54, hr: 165, status: '✓' },
+        { row: 7, date: '2025-10-14', type: 'rest', duration: '-', distance: '-', pace: '-', hr: '-', status: '✓' },
+        { row: 47, date: '2025-09-12', type: 'running', duration: 18, distance: 3.2, pace: 2.0, hr: 350, status: '⚠️ HR too high', class: 'warning' },
+        { row: 89, date: 'invalid', type: 'running', duration: 30, distance: 5.0, pace: 5.5, hr: 155, status: '✗ Invalid date', class: 'error' },
+        { row: 132, date: '2025-08-05', type: 'unknown', duration: 40, distance: 8.0, pace: 5.0, hr: 148, status: '✗ Invalid type', class: 'error' }
+      ];
+      
+      const tableBody = document.getElementById('previewTableBody');
+      tableBody.innerHTML = previewData.map(row => `
+        <tr class="${row.class || ''}">
+          <td>${row.row}</td>
+          <td>${row.date}</td>
+          <td>${row.type}</td>
+          <td>${row.duration}</td>
+          <td>${row.distance}</td>
+          <td>${row.pace}</td>
+          <td>${row.hr}</td>
+          <td>${row.status}</td>
+        </tr>
+      `).join('');
+    }
+    
+    function downloadTemplate() {
+      // Create CSV content
+      const csvContent = `date,activity_type,duration_min,distance_km,avg_pace_min_per_km,avg_hr_bpm,hrv_ms,rhr_bpm,sleep_hours,calories_in,calories_out
+2025-10-20,running,32,5.2,5.57,152,62,48,7.8,2200,2450
+2025-10-19,cycling,65,32,,,145,58,45,7.5,2300,2800
+2025-10-18,rest,,,,,,,46,8.2,2100,1800
+2025-10-17,running,28,5.0,5.6,150,65,47,7.6,2250,2400
+2025-10-16,strength,45,,,130,60,48,7.4,2400,2300`;
+      
+      // Create download
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'health_tracker_template.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
+    
+    function confirmImport() {
+      // Update step indicator
+      document.querySelectorAll('.step')[3].classList.add('completed');
+      
+      // Show success message
+      alert('✓ Success! Imported 242 rows of data.\n\nRedirecting to dashboard...');
+      
+      // Redirect to dashboard
+      setTimeout(() => {
+        window.location.href = 'health-dashboard.html';
+      }, 1500);
+    }
+    
+    function cancelImport() {
+      if (confirm('Cancel import? Your uploaded file will be discarded.')) {
+        window.location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
+
+

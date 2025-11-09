@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Assets & Liabilities - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .account-card {
+      background: var(--white);
+      border: 2px solid var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+      transition: all 0.2s;
+    }
+
+    .account-card:hover {
+      border-color: var(--primary-400);
+      box-shadow: var(--shadow-md);
+    }
+
+    .account-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-4);
+    }
+
+    .account-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      background: var(--neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .add-account-card {
+      border-style: dashed;
+      border-color: var(--neutral-300);
+      background: var(--neutral-50);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+    }
+
+    .add-account-card:hover {
+      border-color: var(--primary-600);
+      background: #D1FAE5;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="dashboard.html" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div class="header-title">Manage Assets & Liabilities</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" onclick="showAddAssetModal()">+ Add Asset</button>
+      <button class="btn btn-secondary btn-sm" onclick="showAddLiabilityModal()">+ Add Liability</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Net Worth Summary -->
+    <div class="card" style="margin-bottom: var(--space-8); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);">
+      <div class="grid grid-3" style="text-align: center;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Total Assets</div>
+          <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--success);">$87,450</div>
+        </div>
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Total Liabilities</div>
+          <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--danger);">$23,200</div>
+        </div>
+        <div style="background: white; padding: var(--space-4); border-radius: var(--radius-md);">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Net Worth</div>
+          <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--primary-600);">$64,250</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="gap: var(--space-8);">
+      <!-- Assets Section -->
+      <div>
+        <h2 style="margin-bottom: var(--space-6);">💰 Assets</h2>
+
+        <!-- Checking Account -->
+        <div class="account-card">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon">🏦</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">Checking Account</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Chase Bank • ••••1234</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Current Balance</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono);">$5,234</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200); font-size: 0.875rem; color: var(--neutral-500);">
+            Last updated: Today
+          </div>
+        </div>
+
+        <!-- Savings Account -->
+        <div class="account-card">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon">💰</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">Savings Account</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Ally Bank • High-Yield (4.5% APY)</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Current Balance</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono);">$12,000</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200); font-size: 0.875rem; color: var(--neutral-500);">
+            Last updated: Oct 15, 2025
+          </div>
+        </div>
+
+        <!-- Investment Portfolio -->
+        <div class="account-card">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon">📈</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">Investment Portfolio</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Vanguard • Diversified</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Current Balance</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono);">$45,216</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+              <span class="text-muted">YTD Return</span>
+              <span class="text-success font-semibold">+8.2% ($3,425)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 401K -->
+        <div class="account-card">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon">🏢</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">401(k) Retirement</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Fidelity • Company Match: 6%</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Current Balance</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono);">$25,000</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: var(--space-2);">
+              <span class="text-muted">Monthly Contribution</span>
+              <span class="font-semibold">$500 (10% of salary)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+              <span class="text-muted">Employer Match</span>
+              <span class="font-semibold text-success">$300/month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Asset Card -->
+        <div class="account-card add-account-card" onclick="showAddAssetModal()">
+          <div style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: var(--space-2);">+</div>
+            <div style="font-weight: 600; color: var(--neutral-600);">Add New Asset</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Bank, Investment, or Property</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liabilities Section -->
+      <div>
+        <h2 style="margin-bottom: var(--space-6);">💳 Liabilities</h2>
+
+        <!-- Credit Card -->
+        <div class="account-card" style="border-color: #FEE2E2;">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon" style="background: #FEE2E2;">💳</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">Credit Card</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Chase Visa • ••••5678</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Balance Owed</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--danger);">$5,000</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: var(--space-2);">
+              <span class="text-muted">Interest Rate (APR)</span>
+              <span class="font-semibold text-danger">18.5%</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+              <span class="text-muted">Minimum Payment</span>
+              <span class="font-semibold">$150/month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Car Loan -->
+        <div class="account-card" style="border-color: #FEE2E2;">
+          <div class="account-card-header">
+            <div style="display: flex; align-items: center; gap: var(--space-4);">
+              <div class="account-icon" style="background: #FEE2E2;">🚗</div>
+              <div>
+                <h4 style="margin-bottom: var(--space-1);">Car Loan</h4>
+                <p style="font-size: 0.875rem; color: var(--neutral-500);">Toyota Finance • 2023 Camry</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--neutral-600);">Balance Owed</span>
+            <span style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--danger);">$18,200</span>
+          </div>
+          <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--neutral-200);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: var(--space-2);">
+              <span class="text-muted">Interest Rate</span>
+              <span class="font-semibold">4.2%</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: var(--space-2);">
+              <span class="text-muted">Monthly Payment</span>
+              <span class="font-semibold">$350/month</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+              <span class="text-muted">Payoff Date</span>
+              <span class="font-semibold">March 2028</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Liability Card -->
+        <div class="account-card add-account-card" onclick="showAddLiabilityModal()" style="border-color: #FEE2E2;">
+          <div style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: var(--space-2);">+</div>
+            <div style="font-weight: 600; color: var(--neutral-600);">Add New Liability</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Loan, Credit Card, or Mortgage</div>
+          </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="ai-insight" style="margin-top: var(--space-6);">
+          <div class="ai-insight-header">
+            <span>💡</span>
+            <span>Financial Tip</span>
+          </div>
+          <div class="ai-insight-content" style="margin: 0;">
+            <p style="font-size: 0.875rem;">
+              Keep your net worth updated monthly to track financial progress. Focus on increasing assets (savings, investments) while paying down high-interest debt.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div style="text-align: center; margin-top: var(--space-8);">
+      <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">
+        Back to Dashboard
+      </button>
+    </div>
+  </main>
+
+  <script>
+    function showAddAssetModal() {
+      alert('Add Asset Modal:\n\nSelect asset type:\n• Checking Account\n• Savings Account\n• Investment Account\n• 401K/IRA\n• Property\n• Other\n\nThen enter current balance and details.');
+    }
+
+    function showAddLiabilityModal() {
+      alert('Add Liability Modal:\n\nSelect liability type:\n• Credit Card\n• Student Loan\n• Car Loan\n• Mortgage\n• Personal Loan\n• Other\n\nThen enter balance, interest rate, and payment terms.');
+    }
+  </script>
+</body>
+</html>
+

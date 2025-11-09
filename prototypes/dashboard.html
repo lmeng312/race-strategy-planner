@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Dashboard - Personal Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin: var(--space-4) 0;
+    }
+    
+    .transactions-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .transaction-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+    
+    .transaction-item:hover {
+      background: var(--neutral-50);
+    }
+    
+    .transaction-date {
+      font-size: 0.75rem;
+      color: var(--neutral-500);
+      margin-bottom: var(--space-1);
+    }
+    
+    .goal-card {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+    
+    .goal-card:last-child {
+      border-bottom: none;
+    }
+    
+    .goal-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+    }
+    
+    .goal-meta {
+      font-size: 0.875rem;
+      color: var(--neutral-500);
+      margin-top: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">💰 Budget Planner</div>
+      <!-- Household Switcher -->
+      <div class="household-switcher">
+        <button class="household-switch-btn active" onclick="switchView('my')">My Budget</button>
+        <button class="household-switch-btn" onclick="switchView('household')">Household Budget</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+        <option>October 2025</option>
+        <option>September 2025</option>
+        <option>August 2025</option>
+      </select>
+      <button class="btn btn-secondary btn-sm">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="container">
+    <!-- Net Worth Section -->
+    <div class="card" style="margin-bottom: var(--space-8); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border: 2px solid var(--info);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+        <h3 style="margin: 0;">💎 Net Worth Overview</h3>
+        <button class="btn btn-secondary btn-sm" onclick="window.location.href='manage-assets.html'">Manage Assets</button>
+      </div>
+      
+      <div class="grid grid-3" style="gap: var(--space-6); margin-bottom: var(--space-6);">
+        <div style="text-align: center;">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Total Assets</div>
+          <div style="font-size: 2rem; font-weight: 700; font-family: var(--font-mono); color: var(--success);">$87,450</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">Cash, Investments, 401K</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Total Liabilities</div>
+          <div style="font-size: 2rem; font-weight: 700; font-family: var(--font-mono); color: var(--danger);">$23,200</div>
+          <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">Credit Cards, Loans</div>
+        </div>
+        <div style="text-align: center; background: white; padding: var(--space-4); border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2);">Net Worth</div>
+          <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-mono); color: var(--primary-600);">$64,250</div>
+          <div class="currency-change positive" style="justify-content: center; margin-top: var(--space-2);">
+            <span>↑</span>
+            <span>$2,450 this month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="gap: var(--space-4);">
+        <!-- Assets Breakdown -->
+        <div style="background: white; padding: var(--space-4); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-3); font-size: 0.875rem; color: var(--neutral-600);">Assets Breakdown</h4>
+          <div class="asset-item">
+            <span>🏦 Checking Account</span>
+            <span class="font-mono font-semibold">$5,234</span>
+          </div>
+          <div class="asset-item">
+            <span>💰 Savings Account</span>
+            <span class="font-mono font-semibold">$12,000</span>
+          </div>
+          <div class="asset-item">
+            <span>📈 Investment Portfolio</span>
+            <span class="font-mono font-semibold">$45,216</span>
+          </div>
+          <div class="asset-item">
+            <span>🏢 401K</span>
+            <span class="font-mono font-semibold">$25,000</span>
+          </div>
+        </div>
+
+        <!-- Liabilities Breakdown -->
+        <div style="background: white; padding: var(--space-4); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-3); font-size: 0.875rem; color: var(--neutral-600);">Liabilities Breakdown</h4>
+          <div class="asset-item">
+            <span>💳 Credit Cards</span>
+            <span class="font-mono font-semibold text-danger">$5,000</span>
+          </div>
+          <div class="asset-item">
+            <span>🚗 Car Loan</span>
+            <span class="font-mono font-semibold text-danger">$18,200</span>
+          </div>
+          <div class="asset-item">
+            <span>📚 Student Loan</span>
+            <span class="font-mono font-semibold text-danger">$0</span>
+          </div>
+          <div class="asset-item">
+            <span style="opacity: 0.4;">Add liability...</span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards Row -->
+    <div class="grid grid-4" style="margin-bottom: var(--space-8);">
+      <div class="summary-card">
+        <div class="summary-label">Income</div>
+        <div class="summary-value">$5,234</div>
+        <div class="currency-change positive">
+          <span>↑</span>
+          <span>$200 from last month</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Spent</div>
+        <div class="summary-value">$3,542</div>
+        <div class="summary-meta">68% of income</div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Remaining</div>
+        <div class="summary-value">$1,192</div>
+        <div class="summary-meta">23% left</div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Saved</div>
+        <div class="summary-value">$500</div>
+        <div class="summary-meta">Goal: 10%</div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-3">
+      <!-- Spending by Category -->
+      <div class="card" style="grid-column: span 2;">
+        <div class="card-header">
+          <h3 class="card-title">Spending by Category</h3>
+          <button class="btn btn-secondary btn-sm">View All</button>
+        </div>
+        
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+
+        <div style="margin-top: var(--space-6);">
+          <div class="category-item">
+            <div class="category-header">
+              <div class="category-name">
+                <span class="category-icon">🏠</span>
+                <span>Housing</span>
+              </div>
+              <span class="category-amount">$1,500</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 100%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: var(--space-1); font-size: 0.875rem;">
+              <span class="text-muted">29% of budget</span>
+              <span class="badge badge-success">On Track</span>
+            </div>
+          </div>
+
+          <div class="category-item">
+            <div class="category-header">
+              <div class="category-name">
+                <span class="category-icon">🍕</span>
+                <span>Dining Out</span>
+              </div>
+              <span class="category-amount">$342</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill danger" style="width: 114%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: var(--space-1); font-size: 0.875rem;">
+              <span class="text-danger">114% of budget</span>
+              <span class="badge badge-danger">$42 Over</span>
+            </div>
+          </div>
+
+          <div class="category-item">
+            <div class="category-header">
+              <div class="category-name">
+                <span class="category-icon">🛒</span>
+                <span>Groceries</span>
+              </div>
+              <span class="category-amount">$285</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 71%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: var(--space-1); font-size: 0.875rem;">
+              <span class="text-muted">71% of budget</span>
+              <span class="badge badge-success">$115 Left</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insights Sidebar -->
+      <div>
+        <div class="ai-insight">
+          <div class="ai-insight-header">
+            <span>✨</span>
+            <span>AI Insights</span>
+          </div>
+          <div class="ai-insight-content">
+            <strong>You're on track this month! 🎉</strong>
+            <p style="margin-top: var(--space-2);">
+              💡 Consider moving $50 from dining out to savings to reach your emergency fund goal 2 weeks faster.
+            </p>
+          </div>
+          <div class="ai-insight-actions">
+            <button class="btn btn-primary btn-sm">Apply Tip</button>
+            <button class="btn btn-secondary btn-sm">Learn More</button>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card" style="margin-top: var(--space-6);">
+          <div class="card-header">
+            <h4 class="card-title">Recent Activity</h4>
+            <a href="#" style="font-size: 0.875rem; color: var(--primary-600);">View All</a>
+          </div>
+          
+          <div class="transactions-list">
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-date">Today</div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <span style="font-weight: 500;">Starbucks</span>
+                  <span class="person-badge person-you">You</span>
+                </div>
+              </div>
+              <div class="currency-sm text-danger">-$5.50</div>
+            </div>
+            
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-date">Today</div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <span style="font-weight: 500;">Shell Gas</span>
+                  <span class="person-badge person-partner">Partner</span>
+                </div>
+              </div>
+              <div class="currency-sm text-danger">-$45.00</div>
+            </div>
+            
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-date">Yesterday</div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <span style="font-weight: 500;">Trader Joe's</span>
+                  <span class="person-badge person-you">You</span>
+                </div>
+              </div>
+              <div class="currency-sm text-danger">-$87.23</div>
+            </div>
+            
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-date">Yesterday</div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <span style="font-weight: 500;">Netflix</span>
+                  <span class="person-badge person-shared">Shared</span>
+                </div>
+              </div>
+              <div class="currency-sm text-danger">-$15.99</div>
+            </div>
+            
+            <div class="transaction-item">
+              <div>
+                <div class="transaction-date">Oct 15</div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <span style="font-weight: 500;">Salary Deposit</span>
+                  <span class="person-badge person-you">You</span>
+                </div>
+              </div>
+              <div class="currency-sm text-success">+$5,234</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals Section -->
+    <div class="card" style="margin-top: var(--space-8);">
+      <div class="card-header">
+        <h3 class="card-title">Goals Progress</h3>
+        <button class="btn btn-primary btn-sm">+ Add Goal</button>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="goal-card">
+          <div class="goal-title">
+            <span>🛡️</span>
+            <span>Emergency Fund</span>
+          </div>
+          <div class="progress-label">
+            <span class="label">$3,500 / $10,000</span>
+            <span class="value">35%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 35%;"></div>
+          </div>
+          <div class="goal-meta">8 months remaining • On track</div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-title">
+            <span>💳</span>
+            <span>Pay Off Credit Card</span>
+          </div>
+          <div class="progress-label">
+            <span class="label">$3,200 / $5,000</span>
+            <span class="value">64%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill warning" style="width: 64%;"></div>
+          </div>
+          <div class="goal-meta">11 months remaining • Slightly behind</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="margin-top: var(--space-8); padding: var(--space-8); background: var(--white); border-radius: var(--radius-lg); text-align: center;">
+      <h3 style="margin-bottom: var(--space-4);">Quick Actions</h3>
+      <div class="flex" style="justify-content: center; gap: var(--space-4); flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="window.location.href='import-transactions.html?from=dashboard'">📤 Import Transactions</button>
+        <button class="btn btn-secondary" onclick="window.location.href='manage-assets.html'">💎 Manage Assets</button>
+        <button class="btn btn-secondary">+ Add Transaction</button>
+        <button class="btn btn-secondary" onclick="window.location.href='household-settings.html'">👥 Household Settings</button>
+        <button class="btn btn-secondary">Edit Budget</button>
+        <button class="btn btn-secondary">Export Data</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function switchView(view) {
+      const buttons = document.querySelectorAll('.household-switch-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      if (view === 'household') {
+        alert('Switched to Household Budget view. Showing combined transactions from you and your partner.');
+      } else {
+        alert('Switched to My Budget view. Showing only your transactions.');
+      }
+    }
+  </script>
+  <script>
+    // Donut Chart for Category Spending
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Housing', 'Food', 'Transport', 'Shopping', 'Entertainment', 'Other'],
+        datasets: [{
+          data: [1500, 700, 550, 350, 200, 242],
+          backgroundColor: [
+            '#059669',
+            '#10B981',
+            '#34D399',
+            '#6EE7B7',
+            '#A7F3D0',
+            '#D1FAE5'
+          ],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              padding: 15,
+              font: {
+                family: 'Inter',
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.parsed || 0;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = ((value / total) * 100).toFixed(1);
+                return `${label}: $${value.toLocaleString()} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

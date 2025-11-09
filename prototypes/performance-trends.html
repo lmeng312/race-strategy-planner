@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Trends - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .chart-container {
+      position: relative;
+      height: 350px;
+      margin: var(--space-4) 0;
+      background: white;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+    }
+    
+    .sport-tabs {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    
+    .sport-tab {
+      padding: var(--space-3) var(--space-4);
+      border: 2px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .sport-tab:hover {
+      border-color: var(--primary-400);
+    }
+    
+    .sport-tab.active {
+      border-color: var(--primary-500);
+      background: var(--primary-500);
+      color: white;
+    }
+    
+    .stat-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neutral-900);
+      margin: var(--space-2) 0;
+    }
+    
+    .stat-change {
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+    
+    .stat-change.positive { color: var(--success); }
+    .stat-change.negative { color: var(--danger); }
+    
+    .pr-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--warning);
+      margin-bottom: var(--space-2);
+    }
+    
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+    
+    .comparison-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      text-align: center;
+    }
+    
+    .comparison-card.best {
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 2px solid var(--info);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 Health Tracker</div>
+      <div class="household-switcher">
+        <button class="household-switch-btn" onclick="window.location.href='health-dashboard.html'">Today</button>
+        <button class="household-switch-btn active">Performance</button>
+        <button class="household-switch-btn" onclick="window.location.href='correlations.html'">Correlations</button>
+        <button class="household-switch-btn" onclick="window.location.href='weekly-insights.html'">This Week</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="periodSelect" style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+        <option value="3">Last 3 months</option>
+        <option value="6">Last 6 months</option>
+        <option value="12">Last 12 months</option>
+      </select>
+      <button class="btn btn-secondary btn-sm">📥 Export Data</button>
+      <button class="btn btn-secondary btn-sm">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+      <h1 style="margin: 0;">Performance Trends</h1>
+    </div>
+
+    <!-- Sport Selection Tabs -->
+    <div class="sport-tabs">
+      <div class="sport-tab active" onclick="switchSport('running')">
+        <div style="font-size: 1.5rem; margin-bottom: var(--space-1);">🏃</div>
+        <div style="font-weight: 600;">Running</div>
+      </div>
+      <div class="sport-tab" onclick="switchSport('cycling')">
+        <div style="font-size: 1.5rem; margin-bottom: var(--space-1);">🚴</div>
+        <div style="font-weight: 600;">Cycling</div>
+      </div>
+      <div class="sport-tab" onclick="switchSport('strength')">
+        <div style="font-size: 1.5rem; margin-bottom: var(--space-1);">💪</div>
+        <div style="font-weight: 600;">Strength</div>
+      </div>
+    </div>
+
+    <!-- Main Performance Chart -->
+    <div class="card" style="margin-bottom: var(--space-6);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+        <h2 style="margin: 0;">Running Pace Improvement</h2>
+        <div style="display: flex; align-items: center; gap: var(--space-4); font-size: 0.875rem;">
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <div style="width: 16px; height: 3px; background: #3B82F6;"></div>
+            <span>Trend Line</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <div style="width: 12px; height: 12px; background: #10B981; border-radius: 50%;"></div>
+            <span>Individual Runs</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="chart-container">
+        <canvas id="paceChart"></canvas>
+      </div>
+      
+      <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md); margin-top: var(--space-4);">
+        <h4 style="margin-bottom: var(--space-2);">📈 Analysis</h4>
+        <ul style="margin-left: var(--space-4); color: var(--neutral-700);">
+          <li style="margin-bottom: var(--space-2);"><strong>15% improvement</strong> over 3 months (6:30 → 5:34 min/km)</li>
+          <li style="margin-bottom: var(--space-2);">Most improvement in last 6 weeks (consistent training paying off!)</li>
+          <li style="margin-bottom: var(--space-2);">Pace at 150bpm improved from 6:00 to 5:45 (better cardiovascular efficiency)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <div class="grid grid-3" style="margin-bottom: var(--space-6);">
+      <div class="stat-card">
+        <div style="font-size: 0.875rem; color: var(--neutral-600); text-transform: uppercase; letter-spacing: 0.05em;">
+          Average Pace
+        </div>
+        <div class="stat-value">5:34 /km</div>
+        <div class="stat-change positive">↑ 15% faster</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          vs. 3 months ago: 6:30/km
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div style="font-size: 0.875rem; color: var(--neutral-600); text-transform: uppercase; letter-spacing: 0.05em;">
+          Weekly Volume
+        </div>
+        <div class="stat-value">42 km</div>
+        <div class="stat-change positive">↑ 31% more</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          vs. 3 months ago: 32km/week
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div style="font-size: 0.875rem; color: var(--neutral-600); text-transform: uppercase; letter-spacing: 0.05em;">
+          Frequency
+        </div>
+        <div class="stat-value">4x /week</div>
+        <div class="stat-change positive">↑ 1 session</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          Consistency: 92%
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Records -->
+    <div style="margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4);">🏆 Personal Records & Milestones</h2>
+      
+      <div class="pr-item">
+        <div style="font-size: 2rem;">🎯</div>
+        <div style="flex: 1;">
+          <div style="font-weight: 600; color: var(--neutral-900); margin-bottom: var(--space-1);">
+            5K Personal Record
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            October 15, 2025 • Morning Run
+          </div>
+          <div style="margin-top: var(--space-2);">
+            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--neutral-900); font-size: 1.125rem;">22:45</span>
+            <span style="color: var(--neutral-600); margin: 0 var(--space-2);">previous: 23:12</span>
+            <span class="badge badge-success">27 sec improvement</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">View Run →</button>
+      </div>
+      
+      <div class="pr-item">
+        <div style="font-size: 2rem;">📏</div>
+        <div style="flex: 1;">
+          <div style="font-weight: 600; color: var(--neutral-900); margin-bottom: var(--space-1);">
+            Longest Distance
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            October 8, 2025 • Long Sunday Run
+          </div>
+          <div style="margin-top: var(--space-2);">
+            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--neutral-900); font-size: 1.125rem;">15.2 km</span>
+            <span style="color: var(--neutral-600); margin: 0 var(--space-2);">in 1:28:34</span>
+            <span class="badge badge-success">First 15K+</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">View Run →</button>
+      </div>
+      
+      <div class="pr-item">
+        <div style="font-size: 2rem;">⚡</div>
+        <div style="flex: 1;">
+          <div style="font-weight: 600; color: var(--neutral-900); margin-bottom: var(--space-1);">
+            Fastest Pace
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            September 28, 2025 • Tempo Run
+          </div>
+          <div style="margin-top: var(--space-2);">
+            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--neutral-900); font-size: 1.125rem;">5:15 /km</span>
+            <span style="color: var(--neutral-600); margin: 0 var(--space-2);">avg HR: 165bpm</span>
+            <span class="badge badge-success">Peak performance</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">View Run →</button>
+      </div>
+    </div>
+
+    <!-- Comparison Section -->
+    <div>
+      <h2 style="margin-bottom: var(--space-4);">📊 Period Comparison</h2>
+      
+      <div class="comparison-grid">
+        <div class="comparison-card">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2); text-transform: uppercase; letter-spacing: 0.05em;">
+            This Month
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; color: var(--neutral-900); margin-bottom: var(--space-3);">
+            5:34 /km
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            📏 42 km total
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            🏃 9 runs
+          </div>
+        </div>
+        
+        <div class="comparison-card">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-2); text-transform: uppercase; letter-spacing: 0.05em;">
+            Last Month
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; color: var(--neutral-900); margin-bottom: var(--space-3);">
+            5:48 /km
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            📏 38 km total
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            🏃 8 runs
+          </div>
+        </div>
+        
+        <div class="comparison-card best">
+          <div style="font-size: 0.875rem; color: var(--info); margin-bottom: var(--space-2); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">
+            ⭐ Best Month
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; color: var(--neutral-900); margin-bottom: var(--space-3);">
+            5:34 /km
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            📏 45 km total
+          </div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            🏃 11 runs (August 2025)
+          </div>
+        </div>
+      </div>
+      
+      <div style="padding: var(--space-4); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border-radius: var(--radius-md); margin-top: var(--space-4); border: 2px solid var(--info);">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--info);">
+          💡 Key Insight
+        </div>
+        <div style="color: var(--neutral-700);">
+          You've matched your best average pace from August! Your consistency has improved significantly - you're running almost as frequently but with better recovery patterns. Consider exploring what made August your peak month.
+          <a href="correlations.html" style="color: var(--info); text-decoration: none; margin-left: var(--space-2);">View correlations →</a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Sample data for pace trend chart
+    const months = ['Jul', 'Jul', 'Aug', 'Aug', 'Aug', 'Sep', 'Sep', 'Sep', 'Oct', 'Oct', 'Oct'];
+    const weeks = [1, 3, 1, 2, 4, 2, 3, 4, 1, 2, 3];
+    const paceData = [6.5, 6.3, 6.2, 6.0, 5.9, 5.85, 5.75, 5.7, 5.65, 5.6, 5.57];
+    const individualRuns = [
+      {x: 0, y: 6.6}, {x: 1, y: 6.4}, {x: 1.5, y: 6.3}, {x: 2, y: 6.5},
+      {x: 3, y: 6.2}, {x: 3.5, y: 6.1}, {x: 4, y: 6.0}, {x: 4.3, y: 6.2},
+      {x: 5, y: 6.0}, {x: 5.3, y: 5.9}, {x: 5.7, y: 5.8}, {x: 6, y: 5.95},
+      {x: 6.5, y: 5.85}, {x: 7, y: 5.9}, {x: 7.3, y: 5.75}, {x: 7.7, y: 5.8},
+      {x: 8, y: 5.7}, {x: 8.5, y: 5.65}, {x: 9, y: 5.75}, {x: 9.3, y: 5.7},
+      {x: 9.7, y: 5.6}, {x: 10, y: 5.65}, {x: 10.3, y: 5.57}, {x: 10.7, y: 5.55}
+    ];
+    
+    const ctx = document.getElementById('paceChart').getContext('2d');
+    
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Jul Week 1', 'Jul Week 3', 'Aug Week 1', 'Aug Week 2', 'Aug Week 4', 'Sep Week 2', 'Sep Week 3', 'Sep Week 4', 'Oct Week 1', 'Oct Week 2', 'Oct Week 3'],
+        datasets: [
+          {
+            label: 'Individual Runs',
+            data: individualRuns,
+            backgroundColor: 'rgba(16, 185, 129, 0.5)',
+            borderColor: 'rgba(16, 185, 129, 0)',
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            showLine: false
+          },
+          {
+            label: 'Trend Line',
+            data: paceData,
+            borderColor: '#3B82F6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ' + context.parsed.y.toFixed(2) + ' min/km';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            reverse: true,
+            title: {
+              display: true,
+              text: 'Pace (min/km)'
+            },
+            ticks: {
+              callback: function(value) {
+                return value.toFixed(1);
+              }
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Time Period'
+            }
+          }
+        }
+      }
+    });
+    
+    function switchSport(sport) {
+      // This would switch to different sport data
+      alert('Switching to ' + sport + ' view (demo)');
+    }
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Tracker - Prototype Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .demo-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+    }
+    
+    .hero {
+      text-align: center;
+      padding: var(--space-8) 0;
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-8);
+    }
+    
+    .prototype-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    
+    .prototype-card {
+      padding: var(--space-6);
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--neutral-200);
+      transition: all 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    
+    .prototype-card:hover {
+      border-color: var(--primary-500);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+    
+    .prototype-icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-3);
+    }
+    
+    .feature-list {
+      margin-top: var(--space-3);
+      padding-left: var(--space-4);
+    }
+    
+    .feature-list li {
+      margin-bottom: var(--space-2);
+      font-size: 0.875rem;
+      color: var(--neutral-600);
+    }
+    
+    .badge-new {
+      display: inline-block;
+      padding: 4px 8px;
+      background: var(--success);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    
+    <!-- Hero Section -->
+    <div class="hero">
+      <div style="font-size: 4rem; margin-bottom: var(--space-3);">🏃</div>
+      <h1 style="font-size: 2.5rem; margin-bottom: var(--space-3);">AI Health Tracker</h1>
+      <p style="font-size: 1.25rem; color: var(--neutral-600); max-width: 700px; margin: 0 auto var(--space-4);">
+        Interactive Prototypes Demonstrating Multi-Agent AI for Fitness Data Analysis
+      </p>
+      <div style="display: inline-flex; gap: var(--space-3); margin-top: var(--space-4);">
+        <span class="badge badge-primary">Multi-Agent AI</span>
+        <span class="badge badge-secondary">RAG-Powered</span>
+        <span class="badge badge-success">LangGraph</span>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <div class="card" style="margin-bottom: var(--space-8);">
+      <h2 style="margin-bottom: var(--space-4);">About This Prototype</h2>
+      <p style="color: var(--neutral-700); line-height: 1.8; margin-bottom: var(--space-4);">
+        This is an interactive prototype for an AI-powered health tracker that aggregates fitness data from multiple sources 
+        (Strava, Garmin, Apple Health) and provides holistic insights using a multi-agent AI architecture. Built as a demonstration 
+        of how the AI Trip Planner architecture can be adapted for health and fitness tracking.
+      </p>
+      
+      <h3 style="margin: var(--space-4) 0 var(--space-3) 0;">Key Features:</h3>
+      <div class="grid grid-2" style="gap: var(--space-3);">
+        <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <strong>✓ Performance Trend Analysis</strong><br>
+          <span style="font-size: 0.875rem; color: var(--neutral-600);">Track improvements over time with detailed charts</span>
+        </div>
+        <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <strong>✓ Correlation Insights</strong><br>
+          <span style="font-size: 0.875rem; color: var(--neutral-600);">Discover what drives your best performances</span>
+        </div>
+        <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <strong>✓ File Upload Support</strong><br>
+          <span style="font-size: 0.875rem; color: var(--neutral-600);">Accept CSV/Excel files as alternative to API</span>
+        </div>
+        <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <strong>✓ Multi-Sport Tracking</strong><br>
+          <span style="font-size: 0.875rem; color: var(--neutral-600);">Running, cycling, strength, swimming support</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured: Unified Dashboard -->
+    <div class="card" style="margin-bottom: var(--space-8); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border: 3px solid var(--info);">
+      <div style="text-align: center;">
+        <div style="display: inline-block; padding: 6px 16px; background: var(--info); color: white; border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 700; margin-bottom: var(--space-4);">
+          ⭐ FEATURED PROTOTYPE
+        </div>
+        <h2 style="margin-bottom: var(--space-3);">Complete Product Dashboard</h2>
+        <p style="color: var(--neutral-700); margin-bottom: var(--space-4); max-width: 700px; margin-left: auto; margin-right: auto;">
+          See all features integrated into a single, unified dashboard - showing how everything works together in the real product
+        </p>
+        <a href="unified-dashboard.html" class="btn btn-primary btn-lg">
+          🚀 View Unified Dashboard
+        </a>
+      </div>
+      
+      <div style="margin-top: var(--space-6); padding: var(--space-4); background: white; border-radius: var(--radius-md);">
+        <h4 style="margin-bottom: var(--space-2);">What's Included:</h4>
+        <div class="grid grid-3" style="gap: var(--space-2); font-size: 0.875rem;">
+          <div>✅ Readiness score + metrics</div>
+          <div>✅ Nutrition macros breakdown</div>
+          <div>✅ Performance trends</div>
+          <div>✅ Top correlations preview</div>
+          <div>✅ Weekly summary</div>
+          <div>✅ Recent activity feed</div>
+          <div>✅ AI insights panel</div>
+          <div>✅ Goals progress</div>
+          <div>✅ Header actions (log/upload)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual Prototypes -->
+    <h2 style="margin-bottom: var(--space-4); text-align: center;">Individual Feature Prototypes</h2>
+    
+    <div class="prototype-grid">
+      
+      <a href="setup-flow.html" class="prototype-card">
+        <div class="prototype-icon">🚀</div>
+        <h3 style="margin-bottom: var(--space-2);">
+          Onboarding Flow
+          <span class="badge-new">START HERE</span>
+        </h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Welcome experience and initial setup process
+        </p>
+        <ul class="feature-list">
+          <li>Connect fitness apps (Strava, Garmin, Apple Health)</li>
+          <li>Or upload files (CSV/Excel)</li>
+          <li>Learning period timeline</li>
+          <li>What to expect overview</li>
+        </ul>
+      </a>
+      
+      <a href="health-dashboard.html" class="prototype-card">
+        <div class="prototype-icon">📊</div>
+        <h3 style="margin-bottom: var(--space-2);">Today View</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Daily health snapshot with readiness score
+        </p>
+        <ul class="feature-list">
+          <li>Readiness score (7/10 gauge)</li>
+          <li>Key metrics: Sleep, HRV, Training Load</li>
+          <li>AI-generated insights</li>
+          <li>Recent activity feed</li>
+        </ul>
+      </a>
+      
+      <a href="performance-trends.html" class="prototype-card">
+        <div class="prototype-icon">📈</div>
+        <h3 style="margin-bottom: var(--space-2);">Performance Trends</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Track improvements over time with charts
+        </p>
+        <ul class="feature-list">
+          <li>Pace/power improvement charts</li>
+          <li>PR tracker and milestones</li>
+          <li>Period comparisons (this month vs. last)</li>
+          <li>Multi-sport support (running, cycling, strength)</li>
+        </ul>
+      </a>
+      
+      <a href="correlations.html" class="prototype-card">
+        <div class="prototype-icon">🎯</div>
+        <h3 style="margin-bottom: var(--space-2);">Correlation Insights</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Discover what drives your best performances
+        </p>
+        <ul class="feature-list">
+          <li>Top 5 factors ranked by impact</li>
+          <li>Sleep, HRV, rest day correlations</li>
+          <li>Interactive scatter plots</li>
+          <li>Actionable recommendations</li>
+        </ul>
+      </a>
+      
+      <a href="weekly-insights.html" class="prototype-card">
+        <div class="prototype-icon">📅</div>
+        <h3 style="margin-bottom: var(--space-2);">Weekly Summary</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Comprehensive weekly deep-dive report
+        </p>
+        <ul class="feature-list">
+          <li>Training load trends</li>
+          <li>Sleep quality analysis</li>
+          <li>Weekly goal progress</li>
+          <li>AI insights and recommendations</li>
+        </ul>
+      </a>
+      
+      <a href="file-upload.html" class="prototype-card">
+        <div class="prototype-icon">📁</div>
+        <h3 style="margin-bottom: var(--space-2);">File Upload</h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Import data from CSV or Excel files
+        </p>
+        <ul class="feature-list">
+          <li>Drag-and-drop upload interface</li>
+          <li>CSV template download</li>
+          <li>Data validation and preview</li>
+          <li>Error handling with detailed messages</li>
+        </ul>
+      </a>
+      
+      <a href="nutrition-logging.html" class="prototype-card">
+        <div class="prototype-icon">🍽️</div>
+        <h3 style="margin-bottom: var(--space-2);">
+          Nutrition Logging
+          <span class="badge-new">AI-POWERED</span>
+        </h3>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-3);">
+          Log meals with AI estimator or manual entry
+        </p>
+        <ul class="feature-list">
+          <li>AI estimator (just describe meals)</li>
+          <li>Manual entry fallback</li>
+          <li>Nutrition history view</li>
+          <li>Quick-add from suggestions</li>
+        </ul>
+      </a>
+      
+    </div>
+
+    <!-- Architecture Info -->
+    <div class="card" style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border: 2px solid var(--warning);">
+      <h2 style="margin-bottom: var(--space-4);">Multi-Agent Architecture</h2>
+      <p style="color: var(--neutral-700); line-height: 1.8; margin-bottom: var(--space-4);">
+        This prototype demonstrates a production-ready multi-agent system adapted from the AI Trip Planner architecture:
+      </p>
+      
+      <div class="grid grid-2" style="gap: var(--space-4); margin-bottom: var(--space-4);">
+        <div>
+          <h4 style="margin-bottom: var(--space-2); color: var(--primary-600);">Agents</h4>
+          <ul style="margin-left: var(--space-4); color: var(--neutral-700);">
+            <li style="margin-bottom: var(--space-1);"><strong>Activity Agent:</strong> Analyzes workouts and performance trends</li>
+            <li style="margin-bottom: var(--space-1);"><strong>Recovery Agent:</strong> Evaluates sleep, HRV, readiness</li>
+            <li style="margin-bottom: var(--space-1);"><strong>Nutrition Agent:</strong> Tracks calorie/macro balance</li>
+            <li style="margin-bottom: var(--space-1);"><strong>Insights Agent:</strong> Synthesizes correlations and recommendations</li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 style="margin-bottom: var(--space-2); color: var(--primary-600);">Technology Stack</h4>
+          <ul style="margin-left: var(--space-4); color: var(--neutral-700);">
+            <li style="margin-bottom: var(--space-1);">FastAPI backend with LangGraph orchestration</li>
+            <li style="margin-bottom: var(--space-1);">OpenAI GPT-4o-mini for analysis</li>
+            <li style="margin-bottom: var(--space-1);">RAG with vector search (training science knowledge base)</li>
+            <li style="margin-bottom: var(--space-1);">Arize/OpenInference for observability</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div style="padding: var(--space-3); background: white; border-radius: var(--radius-md);">
+        <strong>📄 Learn More:</strong> See the full PRD in <code>HEALTH_TRACKER_PRD.md</code> for implementation details, architecture diagrams, and technical specifications.
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; margin-top: var(--space-8); padding: var(--space-6); color: var(--neutral-500);">
+      <p>Built with Chart.js for visualizations • Fully responsive design • No backend required for demo</p>
+      <p style="margin-top: var(--space-2);">
+        <a href="https://github.com" style="color: var(--primary-500); text-decoration: none;">View on GitHub →</a>
+      </p>
+    </div>
+
+  </div>
+</body>
+</html>

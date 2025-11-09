@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dining Out - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .status-banner {
+      padding: var(--space-6);
+      background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+      border-radius: var(--radius-lg);
+      border-left: 4px solid var(--danger);
+      margin-bottom: var(--space-6);
+    }
+
+    .status-banner.success {
+      background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+      border-left-color: var(--success);
+    }
+
+    .status-value {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      margin: var(--space-2) 0;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 250px;
+      margin: var(--space-4) 0;
+    }
+
+    .transaction-list {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .transaction-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: var(--space-4);
+      align-items: center;
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .transaction-row:hover {
+      background: var(--neutral-50);
+    }
+
+    .transaction-date {
+      color: var(--neutral-500);
+      font-size: 0.875rem;
+      min-width: 80px;
+    }
+
+    .transaction-merchant {
+      font-weight: 500;
+    }
+
+    .tip-card {
+      background: var(--neutral-50);
+      border-left: 3px solid var(--info);
+      padding: var(--space-4);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-3);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="dashboard.html" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div>
+        <div style="font-size: 0.875rem; color: var(--neutral-500);">Category Details</div>
+        <div class="header-title" style="font-size: 1.5rem;">🍕 Dining Out</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm">Edit Budget</button>
+      <button class="btn btn-primary btn-sm">Set Alert</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Status Banner -->
+    <div class="status-banner">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 0.875rem; color: var(--danger); font-weight: 600; margin-bottom: var(--space-2);">
+            ⚠️ OVER BUDGET
+          </div>
+          <div class="status-value" style="color: var(--danger);">
+            $342 of $300 spent
+          </div>
+          <div style="font-size: 1.125rem; margin-top: var(--space-2);">
+            $42 over budget (114%)
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.875rem; color: var(--neutral-600); margin-bottom: var(--space-1);">
+            Days remaining in October
+          </div>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--neutral-900);">17</div>
+        </div>
+      </div>
+      
+      <div class="progress-bar" style="margin-top: var(--space-4); height: 12px;">
+        <div class="progress-fill danger" style="width: 114%;"></div>
+      </div>
+    </div>
+
+    <!-- AI Recommendations -->
+    <div class="ai-insight">
+      <div class="ai-insight-header">
+        <span>✨</span>
+        <span>AI Recommendations</span>
+      </div>
+      <div class="ai-insight-content">
+        <p style="font-weight: 600; margin-bottom: var(--space-3);">
+          You've dined out 15 times this month (avg $23/meal).
+        </p>
+        
+        <div style="font-weight: 600; margin-bottom: var(--space-2);">💡 Tips to get back on track:</div>
+        <ul style="margin-left: var(--space-6); line-height: 1.8;">
+          <li>Limit to 10 restaurant visits per month (-$115/month)</li>
+          <li>Try meal prepping on Sundays (save 3-4 meals/week)</li>
+          <li>Set up spending alerts at $250</li>
+          <li>Use the "48-hour rule" for non-essential dining</li>
+        </ul>
+      </div>
+      <div class="ai-insight-actions">
+        <button class="btn btn-primary btn-sm">Set $250 Alert</button>
+        <button class="btn btn-secondary btn-sm">Adjust Budget to $350</button>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-2" style="margin-top: var(--space-8);">
+      <!-- Spending Trend -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Spending Trend</h3>
+          <span class="badge badge-danger">↑ 7% vs 5-mo avg</span>
+        </div>
+        
+        <div class="chart-container">
+          <canvas id="trendChart"></canvas>
+        </div>
+
+        <div style="background: var(--neutral-50); padding: var(--space-4); border-radius: var(--radius-sm); margin-top: var(--space-4);">
+          <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-2);">Monthly Breakdown:</div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); font-size: 0.875rem;">
+            <div>June: <span class="font-mono">$275</span></div>
+            <div>July: <span class="font-mono">$310</span></div>
+            <div>Aug: <span class="font-mono">$295</span></div>
+            <div>Sep: <span class="font-mono">$320</span></div>
+            <div style="font-weight: 600;">Oct: <span class="font-mono text-danger">$342</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Spending Patterns</h3>
+        </div>
+
+        <div class="tip-card">
+          <div style="font-weight: 600; margin-bottom: var(--space-2);">📊 Weekend Spending Surge</div>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            60% of your dining budget is spent Friday-Sunday. Consider setting a weekend limit of $75.
+          </p>
+        </div>
+
+        <div class="tip-card">
+          <div style="font-weight: 600; margin-bottom: var(--space-2);">☕ Coffee Habit</div>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            7 coffee shop visits totaling $42 this month. Brewing at home 3 days/week could save $18/month.
+          </p>
+        </div>
+
+        <div class="tip-card">
+          <div style="font-weight: 600; margin-bottom: var(--space-2);">🍔 Top Merchants</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1);">
+              <span>Chipotle (4 visits)</span>
+              <span class="font-mono">$62</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1);">
+              <span>Starbucks (7 visits)</span>
+              <span class="font-mono">$42</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span>Local Restaurants (4)</span>
+              <span class="font-mono">$238</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #DBEAFE; padding: var(--space-4); border-radius: var(--radius-sm); margin-top: var(--space-4);">
+          <div style="font-weight: 600; color: var(--info); margin-bottom: var(--space-2);">💰 Potential Savings</div>
+          <div style="font-size: 0.875rem;">
+            By reducing dining out by 30%, you could save <strong class="font-mono">$102/month</strong> 
+            and reach your emergency fund goal <strong>1 month faster</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="card" style="margin-top: var(--space-8);">
+      <div class="card-header">
+        <h3 class="card-title">All Transactions</h3>
+        <div style="display: flex; gap: var(--space-3); align-items: center;">
+          <select style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--neutral-300);">
+            <option>This Month</option>
+            <option>Last Month</option>
+            <option>Last 3 Months</option>
+          </select>
+          <button class="btn btn-secondary btn-sm">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="transaction-list">
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 17</div>
+          <div class="transaction-merchant">Chipotle</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Lunch</span>
+          <div class="currency-sm font-mono text-danger">-$15.50</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 16</div>
+          <div class="transaction-merchant">Starbucks</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Coffee</span>
+          <div class="currency-sm font-mono text-danger">-$5.50</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 15</div>
+          <div class="transaction-merchant">Local Bistro</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Dinner</span>
+          <div class="currency-sm font-mono text-danger">-$67.00</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 14</div>
+          <div class="transaction-merchant">Starbucks</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Coffee</span>
+          <div class="currency-sm font-mono text-danger">-$5.50</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 12</div>
+          <div class="transaction-merchant">Thai Restaurant</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Dinner</span>
+          <div class="currency-sm font-mono text-danger">-$45.00</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 10</div>
+          <div class="transaction-merchant">Door Dash</div>
+          <span class="badge badge-warning" style="font-size: 0.7rem;">Delivery</span>
+          <div class="currency-sm font-mono text-danger">-$32.00</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 9</div>
+          <div class="transaction-merchant">Chipotle</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Lunch</span>
+          <div class="currency-sm font-mono text-danger">-$14.50</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 8</div>
+          <div class="transaction-merchant">Pizza Place</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Dinner</span>
+          <div class="currency-sm font-mono text-danger">-$28.00</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 7</div>
+          <div class="transaction-merchant">Coffee Shop</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Coffee</span>
+          <div class="currency-sm font-mono text-danger">-$6.50</div>
+        </div>
+
+        <div class="transaction-row">
+          <div class="transaction-date">Oct 6</div>
+          <div class="transaction-merchant">Sushi Restaurant</div>
+          <span class="badge badge-info" style="font-size: 0.7rem;">Dinner</span>
+          <div class="currency-sm font-mono text-danger">-$58.00</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; padding: var(--space-6); border-top: 1px solid var(--neutral-200);">
+        <button class="btn btn-secondary">Load More Transactions</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Trend Line Chart
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['June', 'July', 'Aug', 'Sep', 'Oct'],
+        datasets: [
+          {
+            label: 'Actual Spending',
+            data: [275, 310, 295, 320, 342],
+            borderColor: '#7C3AED',
+            backgroundColor: 'rgba(124, 58, 237, 0.1)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Budget',
+            data: [300, 300, 300, 300, 300],
+            borderColor: '#D1D5DB',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            pointRadius: 0,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              font: { family: 'Inter', size: 12 },
+              padding: 15
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': $' + context.parsed.y;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '$' + value;
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+

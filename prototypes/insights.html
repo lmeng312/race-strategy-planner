@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Insights - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .insight-hero {
+      background: linear-gradient(135deg, #F3F0FF 0%, #E9D5FF 100%);
+      padding: var(--space-12) var(--space-8);
+      border-radius: var(--radius-xl);
+      text-align: center;
+      margin-bottom: var(--space-8);
+    }
+
+    .recommendation-card {
+      background: var(--white);
+      border: 2px solid var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+      transition: all 0.2s;
+    }
+
+    .recommendation-card:hover {
+      border-color: var(--secondary-500);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .recommendation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-4);
+    }
+
+    .recommendation-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--secondary-600);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .recommendation-title {
+      flex: 1;
+      margin-left: var(--space-4);
+    }
+
+    .impact-tag {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .impact-high {
+      background: #D1FAE5;
+      color: var(--success);
+    }
+
+    .impact-medium {
+      background: #FEF3C7;
+      color: var(--warning);
+    }
+
+    .pattern-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+
+    .pattern-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-4) 0;
+    }
+
+    .comparison-table th {
+      background: var(--neutral-100);
+      padding: var(--space-3);
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--neutral-300);
+    }
+
+    .comparison-table td {
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .comparison-table tr:hover {
+      background: var(--neutral-50);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="dashboard.html" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div class="header-title">✨ AI Insights</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm">⚙️ Preferences</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <div class="insight-hero">
+      <div style="font-size: 3rem; margin-bottom: var(--space-4);">🤖</div>
+      <h1 style="margin-bottom: var(--space-3);">Your Personalized Financial Analysis</h1>
+      <p style="font-size: 1.125rem; color: var(--neutral-600);">
+        Based on your spending patterns, goals, and budget preferences
+      </p>
+      <div style="margin-top: var(--space-6); display: flex; gap: var(--space-8); justify-content: center;">
+        <div>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--secondary-600);">5</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Active Recommendations</div>
+        </div>
+        <div>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--success);">$240</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Potential Monthly Savings</div>
+        </div>
+        <div>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--info);">3</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Patterns Detected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Recommendations -->
+    <div style="margin-bottom: var(--space-12);">
+      <h2 style="margin-bottom: var(--space-6);">🎯 Top Recommendations</h2>
+
+      <div class="recommendation-card">
+        <div class="recommendation-header">
+          <div class="recommendation-number">1</div>
+          <div class="recommendation-title">
+            <h3 style="margin-bottom: var(--space-2);">Reduce Dining Out by 30%</h3>
+            <p style="color: var(--neutral-600); font-size: 0.875rem;">
+              You're spending $342/month on dining out. Reducing to 10 visits per month would save you significantly.
+            </p>
+          </div>
+          <div class="impact-tag impact-high">High Impact</div>
+        </div>
+
+        <div style="background: var(--neutral-50); padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); text-align: center;">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Current</div>
+              <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">$342</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">15 visits/month</div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--neutral-400);">
+              →
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500); margin-bottom: var(--space-1);">Target</div>
+              <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">$240</div>
+              <div style="font-size: 0.75rem; color: var(--neutral-500);">10 visits/month</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #D1FAE5; padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+          <div style="font-weight: 600; color: var(--success); margin-bottom: var(--space-2);">💰 Impact</div>
+          <div style="font-size: 0.875rem;">
+            • Save <strong>$102/month</strong> ($1,224/year)<br>
+            • Reach emergency fund goal <strong>1 month faster</strong><br>
+            • Reduce food spending from 14% to 9.8% of income
+          </div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3);">
+          <button class="btn btn-primary btn-sm">Apply This Tip</button>
+          <button class="btn btn-secondary btn-sm">Set Reminder</button>
+          <button class="btn btn-secondary btn-sm">Tell Me More</button>
+        </div>
+      </div>
+
+      <div class="recommendation-card">
+        <div class="recommendation-header">
+          <div class="recommendation-number">2</div>
+          <div class="recommendation-title">
+            <h3 style="margin-bottom: var(--space-2);">Switch to 60/20/20 Budget Split</h3>
+            <p style="color: var(--neutral-600); font-size: 0.875rem;">
+              Your spending patterns fit a 60/20/20 split better than the traditional 50/30/20 rule.
+            </p>
+          </div>
+          <div class="impact-tag impact-high">High Impact</div>
+        </div>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Current (50/30/20)</th>
+              <th>Recommended (60/20/20)</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Needs</strong></td>
+              <td class="font-mono">$2,617 (50%)</td>
+              <td class="font-mono text-success">$3,140 (60%)</td>
+              <td class="text-success">+$523</td>
+            </tr>
+            <tr>
+              <td><strong>Wants</strong></td>
+              <td class="font-mono">$1,570 (30%)</td>
+              <td class="font-mono text-warning">$1,047 (20%)</td>
+              <td class="text-danger">-$523</td>
+            </tr>
+            <tr>
+              <td><strong>Savings</strong></td>
+              <td class="font-mono">$1,047 (20%)</td>
+              <td class="font-mono">$1,047 (20%)</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background: #E0F2FE; padding: var(--space-4); border-radius: var(--radius-md); margin-top: var(--space-4);">
+          <div style="font-weight: 600; color: var(--info); margin-bottom: var(--space-2);">💡 Why This Works</div>
+          <div style="font-size: 0.875rem;">
+            Your essential expenses (housing, utilities, insurance) are naturally higher at 60%. This framework gives you realistic "wants" allocation without sacrificing your savings rate.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3); margin-top: var(--space-4);">
+          <button class="btn btn-primary btn-sm">Switch Framework</button>
+          <button class="btn btn-secondary btn-sm">Show Comparison</button>
+        </div>
+      </div>
+
+      <div class="recommendation-card">
+        <div class="recommendation-header">
+          <div class="recommendation-number">3</div>
+          <div class="recommendation-title">
+            <h3 style="margin-bottom: var(--space-2);">Set Up Automatic Savings on Payday</h3>
+            <p style="color: var(--neutral-600); font-size: 0.875rem;">
+              "Pay yourself first" strategy increases savings success rate by 40% according to behavioral finance research.
+            </p>
+          </div>
+          <div class="impact-tag impact-medium">Medium Impact</div>
+        </div>
+
+        <div style="background: var(--neutral-50); padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+          <div style="font-weight: 600; margin-bottom: var(--space-3);">Recommended Setup:</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: white; border-radius: var(--radius-sm); margin-bottom: var(--space-2);">
+            <div>
+              <div style="font-weight: 500;">Emergency Fund</div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500);">Every 1st & 15th</div>
+            </div>
+            <div class="font-mono font-bold text-success">$250</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: white; border-radius: var(--radius-sm);">
+            <div>
+              <div style="font-weight: 500;">Vacation Fund</div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500);">Every 15th</div>
+            </div>
+            <div class="font-mono font-bold text-success">$450</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3);">
+          <button class="btn btn-primary btn-sm">Set Up Automation</button>
+          <button class="btn btn-secondary btn-sm">Learn How</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spending Patterns -->
+    <div style="margin-bottom: var(--space-12);">
+      <h2 style="margin-bottom: var(--space-6);">📈 Spending Patterns Detected</h2>
+
+      <div class="pattern-card">
+        <div style="display: flex; gap: var(--space-4); align-items: flex-start;">
+          <div class="pattern-icon">📅</div>
+          <div style="flex: 1;">
+            <h3 style="margin-bottom: var(--space-2);">Weekend Spending Surge</h3>
+            <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+              You spend 60% of your dining budget on Friday through Sunday. Average weekend day: $45 vs weekday: $12
+            </p>
+            
+            <div style="background: var(--neutral-50); padding: var(--space-4); border-radius: var(--radius-md); height: 150px; margin-bottom: var(--space-4);">
+              <canvas id="weekendChart"></canvas>
+            </div>
+
+            <div class="ai-insight" style="margin: 0;">
+              <div class="ai-insight-content" style="margin: 0;">
+                💡 Try setting a weekend spending limit of $75 (currently averaging $135). This alone could save $60/month.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div style="display: flex; gap: var(--space-4); align-items: flex-start;">
+          <div class="pattern-icon">📱</div>
+          <div style="flex: 1;">
+            <h3 style="margin-bottom: var(--space-2);">Subscription Creep</h3>
+            <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+              Your subscriptions have grown by $45/month over the last 6 months.
+            </p>
+            
+            <div style="background: var(--neutral-50); padding: var(--space-4); border-radius: var(--radius-md);">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); font-size: 0.875rem;">
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Netflix</span>
+                  <span class="font-mono">$15.99</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Spotify</span>
+                  <span class="font-mono">$10.99</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Gym Membership</span>
+                  <span class="font-mono">$45.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Audible</span>
+                  <span class="font-mono">$14.95</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>NY Times</span>
+                  <span class="font-mono">$17.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Medium Premium</span>
+                  <span class="font-mono">$5.00</span>
+                </div>
+              </div>
+              <div style="border-top: 2px solid var(--neutral-300); margin-top: var(--space-3); padding-top: var(--space-3); display: flex; justify-content: space-between; font-weight: 600;">
+                <span>Total Monthly</span>
+                <span class="font-mono text-danger">$108.93</span>
+              </div>
+            </div>
+
+            <div class="ai-insight" style="margin-top: var(--space-4);">
+              <div class="ai-insight-content" style="margin: 0;">
+                💡 <strong>Audit tip:</strong> Cancel 2 least-used subscriptions (Audible + Medium) to save $20/month ($240/year)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div style="display: flex; gap: var(--space-4); align-items: flex-start;">
+          <div class="pattern-icon">🛍️</div>
+          <div style="flex: 1;">
+            <h3 style="margin-bottom: var(--space-2);">Impulse Purchase Pattern</h3>
+            <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+              67% of your shopping purchases are under $50 and made within 2 hours of browsing.
+            </p>
+            
+            <div style="background: #FEF3C7; padding: var(--space-4); border-radius: var(--radius-md);">
+              <div style="font-weight: 600; color: var(--warning); margin-bottom: var(--space-2);">⏰ The 48-Hour Rule</div>
+              <div style="font-size: 0.875rem;">
+                Wait 48 hours before making non-essential purchases over $30. Studies show this reduces impulse buying by 50%.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optimization Opportunities -->
+    <div>
+      <h2 style="margin-bottom: var(--space-6);">🎯 Quick Optimization Opportunities</h2>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">💵</div>
+            <h4>Reallocate Budget</h4>
+          </div>
+          <p style="color: var(--neutral-600); font-size: 0.875rem; margin-bottom: var(--space-3);">
+            Move $100 from shopping to savings
+          </p>
+          <div style="background: var(--neutral-50); padding: var(--space-3); border-radius: var(--radius-sm); margin-bottom: var(--space-3);">
+            <strong>Impact:</strong> +$1,200/year toward goals
+          </div>
+          <button class="btn btn-secondary btn-sm">Apply Change</button>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">📊</div>
+            <h4>Aggressive Savings Mode</h4>
+          </div>
+          <p style="color: var(--neutral-600); font-size: 0.875rem; margin-bottom: var(--space-3);">
+            Switch to 50/20/30 split for 3 months
+          </p>
+          <div style="background: var(--neutral-50); padding: var(--space-3); border-radius: var(--radius-sm); margin-bottom: var(--space-3);">
+            <strong>Impact:</strong> Emergency fund done 3 months faster
+          </div>
+          <button class="btn btn-secondary btn-sm">Try It Out</button>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: #FEE2E2; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">💳</div>
+            <h4>Boost Debt Payments</h4>
+          </div>
+          <p style="color: var(--neutral-600); font-size: 0.875rem; margin-bottom: var(--space-3);">
+            Increase debt payments by $50/month
+          </p>
+          <div style="background: var(--neutral-50); padding: var(--space-3); border-radius: var(--radius-sm); margin-bottom: var(--space-3);">
+            <strong>Impact:</strong> Save $127 in interest, debt-free 2mo sooner
+          </div>
+          <button class="btn btn-secondary btn-sm">Increase Payment</button>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: #E9D5FF; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🔔</div>
+            <h4>Smart Alerts</h4>
+          </div>
+          <p style="color: var(--neutral-600); font-size: 0.875rem; margin-bottom: var(--space-3);">
+            Set up spending alerts for problem categories
+          </p>
+          <div style="background: var(--neutral-50); padding: var(--space-3); border-radius: var(--radius-sm); margin-bottom: var(--space-3);">
+            <strong>Impact:</strong> Prevent overspending before it happens
+          </div>
+          <button class="btn btn-secondary btn-sm">Configure Alerts</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Weekend spending chart
+    const ctx = document.getElementById('weekendChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Daily Spending',
+          data: [10, 8, 15, 12, 42, 48, 45],
+          backgroundColor: [
+            '#E5E7EB',
+            '#E5E7EB',
+            '#E5E7EB',
+            '#E5E7EB',
+            '#F59E0B',
+            '#EF4444',
+            '#EF4444'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '$' + value;
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+

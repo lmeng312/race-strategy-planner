@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .gauge-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+    }
+    
+    .readiness-card {
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 2px solid var(--info);
+      padding: var(--space-6);
+      text-align: center;
+      border-radius: var(--radius-lg);
+    }
+    
+    .metric-card {
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      text-align: center;
+    }
+    
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neutral-900);
+      margin: var(--space-2) 0;
+    }
+    
+    .metric-label {
+      font-size: 0.875rem;
+      color: var(--neutral-600);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .metric-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: 0.875rem;
+      margin-top: var(--space-2);
+    }
+    
+    .status-good { color: var(--success); }
+    .status-warning { color: var(--warning); }
+    .status-neutral { color: var(--neutral-500); }
+    
+    .insight-card {
+      padding: var(--space-4);
+      background: white;
+      border-left: 4px solid var(--info);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
+    }
+    
+    .alert-card {
+      padding: var(--space-4);
+      background: #FEF3C7;
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius-md);
+    }
+    
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-2);
+    }
+    
+    .activity-icon {
+      font-size: 2rem;
+    }
+    
+    .activity-details {
+      flex: 1;
+    }
+    
+    .activity-stats {
+      display: flex;
+      gap: var(--space-3);
+      font-size: 0.875rem;
+      color: var(--neutral-600);
+      margin-top: var(--space-1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <div class="header-title">🏃 Health Tracker</div>
+      <div class="household-switcher">
+        <button class="household-switch-btn active">Today</button>
+        <button class="household-switch-btn" onclick="window.location.href='performance-trends.html'">Performance</button>
+        <button class="household-switch-btn" onclick="window.location.href='correlations.html'">Correlations</button>
+        <button class="household-switch-btn" onclick="window.location.href='weekly-insights.html'">This Week</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span style="color: var(--neutral-600); font-size: 0.875rem;">October 20, 2025</span>
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='file-upload.html'">📁 Upload Data</button>
+      <button class="btn btn-secondary btn-sm">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="container">
+    
+    <!-- Readiness Score Section -->
+    <div class="readiness-card" style="margin-bottom: var(--space-6);">
+      <h2 style="margin-bottom: var(--space-4); color: var(--neutral-900);">Today's Readiness</h2>
+      
+      <div class="gauge-container">
+        <canvas id="readinessGauge"></canvas>
+      </div>
+      
+      <div style="margin-top: var(--space-4);">
+        <div style="font-size: 1.125rem; font-weight: 600; color: var(--neutral-900);">
+          Good day for moderate intensity workout
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-top: var(--space-3);" onclick="toggleDetails()">
+          Why? Show Details
+        </button>
+      </div>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <div class="grid grid-4" style="margin-bottom: var(--space-6);">
+      <div class="metric-card">
+        <div class="metric-label">💤 Sleep</div>
+        <div class="metric-value">7.8h</div>
+        <div class="metric-status status-good">✓ Good</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          Target: 7.5-8.5h
+        </div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-label">❤️ HRV</div>
+        <div class="metric-value">62ms</div>
+        <div class="metric-status status-good">↑ +5%</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          Above baseline
+        </div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-label">💓 Resting HR</div>
+        <div class="metric-value">48bpm</div>
+        <div class="metric-status status-neutral">─ Stable</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          Your baseline
+        </div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-label">🔥 Training Load</div>
+        <div class="metric-value">Moderate</div>
+        <div class="metric-status status-warning">⚠️ +30%</div>
+        <div style="font-size: 0.75rem; color: var(--neutral-500); margin-top: var(--space-1);">
+          vs. last week
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights Section -->
+    <div style="margin-bottom: var(--space-6);">
+      <h3 style="margin-bottom: var(--space-4);">⚡ Today's Insights</h3>
+      
+      <div class="insight-card">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--neutral-900);">
+          Great Recovery! 🎯
+        </div>
+        <div style="color: var(--neutral-700);">
+          Your HRV is 10% above baseline - excellent recovery from yesterday's workout. Your body is ready for a quality training session.
+        </div>
+      </div>
+      
+      <div class="insight-card">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--neutral-900);">
+          Training Consistency 🔥
+        </div>
+        <div style="color: var(--neutral-700);">
+          You've completed workouts 3 consecutive days. Consider an active recovery session today to prevent overtraining.
+        </div>
+      </div>
+      
+      <div class="insight-card">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--neutral-900);">
+          Performance Trending Up 📈
+        </div>
+        <div style="color: var(--neutral-700);">
+          Your running pace has improved 8% this month! Current average: 5:34/km (from 6:02/km).
+          <a href="performance-trends.html" style="color: var(--info); text-decoration: none; margin-left: var(--space-2);">View trend →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Section -->
+    <div style="margin-bottom: var(--space-6);">
+      <h3 style="margin-bottom: var(--space-4);">⚠️ Alerts</h3>
+      
+      <div class="alert-card">
+        <div style="font-weight: 600; margin-bottom: var(--space-2); color: var(--warning);">
+          Training Load Elevated
+        </div>
+        <div style="color: var(--neutral-700);">
+          Your training load is 30% higher than last week. Monitor for signs of overtraining and prioritize recovery.
+        </div>
+        <div style="margin-top: var(--space-3); font-size: 0.875rem;">
+          <strong>Recommendation:</strong> Keep today's workout moderate intensity or consider active recovery.
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div>
+      <h3 style="margin-bottom: var(--space-4);">📊 Recent Activity</h3>
+      
+      <div class="activity-item">
+        <div class="activity-icon">🏃</div>
+        <div class="activity-details">
+          <div style="font-weight: 600; color: var(--neutral-900);">Morning Run</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Yesterday, Oct 19 • 6:45 AM</div>
+          <div class="activity-stats">
+            <span>5.2 km</span>
+            <span>•</span>
+            <span>5:34/km pace</span>
+            <span>•</span>
+            <span>❤️ 152 bpm avg</span>
+            <span>•</span>
+            <span>385 cal</span>
+          </div>
+          <div style="margin-top: var(--space-2);">
+            <span class="badge badge-success">2nd fastest 5K this month! ✨</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="activity-item">
+        <div class="activity-icon">🚴</div>
+        <div class="activity-details">
+          <div style="font-weight: 600; color: var(--neutral-900);">Evening Ride</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Oct 18 • 5:30 PM</div>
+          <div class="activity-stats">
+            <span>32 km</span>
+            <span>•</span>
+            <span>180W avg power</span>
+            <span>•</span>
+            <span>❤️ 145 bpm avg</span>
+            <span>•</span>
+            <span>720 cal</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="activity-item">
+        <div class="activity-icon">💤</div>
+        <div class="activity-details">
+          <div style="font-weight: 600; color: var(--neutral-900);">Rest Day</div>
+          <div style="font-size: 0.875rem; color: var(--neutral-600);">Oct 17</div>
+          <div class="activity-stats">
+            <span>8.2h sleep</span>
+            <span>•</span>
+            <span>HRV 68ms</span>
+            <span>•</span>
+            <span>RHR 46bpm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Details Section -->
+    <div id="detailsSection" style="display: none; margin-top: var(--space-6); padding: var(--space-6); background: white; border-radius: var(--radius-lg); border: 1px solid var(--neutral-200);">
+      <h3 style="margin-bottom: var(--space-4);">Readiness Score Breakdown</h3>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+          <span>Sleep Quality (7.8h)</span>
+          <span style="font-weight: 600;">9/10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 90%; background: var(--success);"></div>
+        </div>
+      </div>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+          <span>Recovery (HRV 62ms, +5%)</span>
+          <span style="font-weight: 600;">8/10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 80%; background: var(--success);"></div>
+        </div>
+      </div>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+          <span>Training Load (Moderate, +30%)</span>
+          <span style="font-weight: 600;">5/10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 50%; background: var(--warning);"></div>
+        </div>
+      </div>
+      
+      <div style="margin-bottom: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+          <span>Resting Heart Rate (48bpm)</span>
+          <span style="font-weight: 600;">7/10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 70%; background: var(--success);"></div>
+        </div>
+      </div>
+      
+      <div style="padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md); margin-top: var(--space-4);">
+        <strong>Overall: 7/10</strong> - Your recovery metrics are excellent, but elevated training load suggests keeping intensity moderate today.
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Create gauge chart for readiness score
+    const ctx = document.getElementById('readinessGauge').getContext('2d');
+    
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [7, 3],
+          backgroundColor: ['#3B82F6', '#E5E7EB'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '75%',
+        rotation: -90,
+        circumference: 180,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        }
+      },
+      plugins: [{
+        id: 'centerText',
+        beforeDraw: function(chart) {
+          const width = chart.width;
+          const height = chart.height;
+          const ctx = chart.ctx;
+          ctx.restore();
+          
+          const fontSize = (height / 80).toFixed(2);
+          ctx.font = 'bold ' + fontSize + 'em sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#111827';
+          
+          const text = '7';
+          const textX = Math.round((width - ctx.measureText(text).width) / 2);
+          const textY = height / 2 + 20;
+          
+          ctx.fillText(text, textX, textY);
+          
+          ctx.font = fontSize * 0.4 + 'em sans-serif';
+          ctx.fillStyle = '#6B7280';
+          const subText = '/ 10';
+          const subTextX = Math.round((width - ctx.measureText(subText).width) / 2);
+          const subTextY = height / 2 + 45;
+          ctx.fillText(subText, subTextX, subTextY);
+          
+          ctx.save();
+        }
+      }]
+    });
+    
+    function toggleDetails() {
+      const details = document.getElementById('detailsSection');
+      details.style.display = details.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>
+
+

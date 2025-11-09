@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Race Marketplace - Find Your Next Race</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #FAFF00;
+      --primary-dark: #D4FF00;
+      --black: #000000;
+      --dark-card: #1F1F1F;
+      --dark-card-hover: #2A2A2A;
+      --neutral-700: #B0B0B0;
+      --neutral-900: #FFFFFF;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --info: #3B82F6;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--black);
+      color: var(--neutral-900);
+      line-height: 1.6;
+    }
+
+    header {
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 2rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      background: rgba(50, 50, 50, 0.6);
+      backdrop-filter: blur(10px);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+    }
+
+    .btn {
+      padding: 0.625rem 1.5rem;
+      border-radius: 50px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--neutral-700);
+    }
+
+    .btn-secondary:hover {
+      color: var(--neutral-900);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: 2rem 0 3rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--neutral-700);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Search and Filters */
+    .search-section {
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--neutral-900);
+      font-size: 0.875rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(250, 255, 0, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--black);
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(250, 255, 0, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 30px rgba(250, 255, 0, 0.4);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      color: var(--neutral-700);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .filter-select {
+      padding: 0.5rem 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--neutral-900);
+      font-size: 0.875rem;
+    }
+
+    /* Race Grid */
+    .races-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .race-card {
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .race-card:hover {
+      background: var(--dark-card-hover);
+      border-color: rgba(250, 255, 0, 0.2);
+      box-shadow: 0 4px 20px rgba(250, 255, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .race-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .race-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--neutral-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .race-date {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+    }
+
+    .race-badge {
+      padding: 0.25rem 0.75rem;
+      background: var(--primary);
+      color: var(--black);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .race-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .race-detail {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--neutral-700);
+    }
+
+    .race-detail strong {
+      color: var(--neutral-900);
+    }
+
+    .race-match-score {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      background: rgba(250, 255, 0, 0.1);
+      border: 1px solid rgba(250, 255, 0, 0.2);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .match-score-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .match-score-label {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+    }
+
+    .race-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--neutral-900);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: rgba(250, 255, 0, 0.1);
+    }
+
+    /* Race Detail Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 10000;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: var(--neutral-700);
+      font-size: 2rem;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--neutral-900);
+    }
+
+    .modal-header {
+      margin-bottom: 2rem;
+    }
+
+    .modal-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-section {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--neutral-900);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .course-info {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      color: var(--neutral-700);
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--neutral-900);
+    }
+
+    /* Strategy Section */
+    .strategy-card {
+      background: rgba(250, 255, 0, 0.05);
+      border: 1px solid rgba(250, 255, 0, 0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .strategy-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .strategy-icon {
+      font-size: 2rem;
+    }
+
+    .strategy-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .strategy-content {
+      line-height: 1.8;
+      color: var(--neutral-700);
+    }
+
+    .strategy-content strong {
+      color: var(--neutral-900);
+    }
+
+    .strategy-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 1rem;
+    }
+
+    .strategy-list li {
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+    }
+
+    .pace-prediction {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .pace-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .pace-label {
+      font-size: 0.75rem;
+      color: var(--neutral-700);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .pace-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      color: var(--neutral-700);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--neutral-700);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .races-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pace-prediction {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <a href="/" class="btn btn-secondary">Dashboard</a>
+      <a href="/settings.html" class="btn btn-secondary">Settings</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero-section">
+      <h1 class="hero-title">🏃 Race Marketplace</h1>
+      <p class="hero-subtitle">Discover your next race and get AI-powered strategy based on your performance data</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="search-section">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="Search races by name, location, or distance..."
+          id="search-input"
+        />
+        <button class="btn-primary" onclick="searchRaces()">Search</button>
+      </div>
+      <div class="filters">
+        <div class="filter-group">
+          <label class="filter-label">Distance</label>
+          <select class="filter-select" id="filter-distance">
+            <option value="">All Distances</option>
+            <option value="5k">5K</option>
+            <option value="10k">10K</option>
+            <option value="half-marathon">Half Marathon</option>
+            <option value="marathon">Marathon</option>
+            <option value="ultra">Ultra</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Location</label>
+          <select class="filter-select" id="filter-location">
+            <option value="">All Locations</option>
+            <option value="us">United States</option>
+            <option value="ca">Canada</option>
+            <option value="eu">Europe</option>
+            <option value="asia">Asia</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Date Range</label>
+          <select class="filter-select" id="filter-date">
+            <option value="">All Dates</option>
+            <option value="next-month">Next Month</option>
+            <option value="next-3-months">Next 3 Months</option>
+            <option value="next-6-months">Next 6 Months</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select class="filter-select" id="filter-sort">
+            <option value="match">Best Match</option>
+            <option value="date">Date</option>
+            <option value="distance">Distance</option>
+            <option value="popularity">Popularity</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Grid -->
+    <div id="races-container">
+      <div class="loading">Loading races...</div>
+    </div>
+  </div>
+
+  <!-- Race Detail Modal -->
+  <div id="race-modal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modal-body">
+        <!-- Content will be injected here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.replace(':8000', ':8001');
+    let userPerformanceData = null;
+
+    // Load user performance data on page load
+    async function loadUserData() {
+      try {
+        const response = await fetch('/api/workouts?days=90');
+        if (response.ok) {
+          const data = await response.json();
+          userPerformanceData = data.workouts || [];
+          console.log('✅ Loaded user performance data:', userPerformanceData.length, 'workouts');
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Mock race data (in production, this would come from an API)
+    const mockRaces = [
+      {
+        id: 1,
+        name: "Boston Marathon",
+        date: "2024-04-15",
+        location: "Boston, MA",
+        distance: "marathon",
+        distance_miles: 26.2,
+        elevation_gain_ft: 890,
+        difficulty: "High",
+        type: "Road",
+        registration_open: true,
+        price: "$195",
+        description: "One of the world's oldest and most prestigious marathons. Known for challenging Heartbreak Hill.",
+        course_info: {
+          terrain: "Road",
+          elevation_profile: "Net downhill, but includes challenging hills",
+          average_temperature: "50°F",
+          humidity: "Moderate",
+          typical_pace: "7:30-8:00 min/mi"
+        }
+      },
+      {
+        id: 2,
+        name: "Golden Gate 10K",
+        date: "2024-06-08",
+        location: "San Francisco, CA",
+        distance: "10k",
+        distance_miles: 6.2,
+        elevation_gain_ft: 450,
+        difficulty: "Moderate",
+        type: "Road",
+        registration_open: true,
+        price: "$45",
+        description: "Scenic 10K route across the Golden Gate Bridge with stunning bay views.",
+        course_info: {
+          terrain: "Road",
+          elevation_profile: "Hilly with bridge crossing",
+          average_temperature: "60°F",
+          humidity: "High",
+          typical_pace: "8:00-8:30 min/mi"
+        }
+      },
+      {
+        id: 3,
+        name: "Grand Canyon Half Marathon",
+        date: "2024-05-20",
+        location: "Grand Canyon, AZ",
+        distance: "half-marathon",
+        distance_miles: 13.1,
+        elevation_gain_ft: 1200,
+        difficulty: "Very High",
+        type: "Trail",
+        registration_open: true,
+        price: "$85",
+        description: "Challenging trail half marathon through Grand Canyon with breathtaking views.",
+        course_info: {
+          terrain: "Trail",
+          elevation_profile: "Very hilly with significant elevation changes",
+          average_temperature: "75°F",
+          humidity: "Low",
+          typical_pace: "9:00-10:00 min/mi"
+        }
+      },
+      {
+        id: 4,
+        name: "Central Park 5K",
+        date: "2024-07-14",
+        location: "New York, NY",
+        distance: "5k",
+        distance_miles: 3.1,
+        elevation_gain_ft: 150,
+        difficulty: "Easy",
+        type: "Road",
+        registration_open: true,
+        price: "$35",
+        description: "Fast, flat 5K loop through Central Park. Great for setting PRs.",
+        course_info: {
+          terrain: "Road",
+          elevation_profile: "Flat with minor rolling hills",
+          average_temperature: "70°F",
+          humidity: "Moderate",
+          typical_pace: "6:30-7:00 min/mi"
+        }
+      },
+      {
+        id: 5,
+        name: "Lake Tahoe Marathon",
+        date: "2024-09-22",
+        location: "Lake Tahoe, CA",
+        distance: "marathon",
+        distance_miles: 26.2,
+        elevation_gain_ft: 1200,
+        difficulty: "High",
+        type: "Road",
+        registration_open: true,
+        price: "$120",
+        description: "Beautiful mountain marathon around Lake Tahoe with moderate elevation.",
+        course_info: {
+          terrain: "Road",
+          elevation_profile: "Moderate hills, mostly rolling",
+          average_temperature: "55°F",
+          humidity: "Low",
+          typical_pace: "8:00-8:30 min/mi"
+        }
+      }
+    ];
+
+    // Calculate match score based on user performance
+    function calculateMatchScore(race, userData) {
+      if (!userData || userData.length === 0) return 75; // Default score if no data
+
+      let score = 50; // Base score
+
+      // Get user's recent running performance
+      const runningWorkouts = userData.filter(w => w.type === 'Run' && w.pace_min_mi);
+      if (runningWorkouts.length === 0) return 70;
+
+      const avgPace = runningWorkouts.reduce((sum, w) => sum + w.pace_min_mi, 0) / runningWorkouts.length;
+      const longestRun = Math.max(...runningWorkouts.map(w => w.distance_miles || 0));
+
+      // Distance match (40 points)
+      const raceDistance = race.distance_miles;
+      const distanceRatio = Math.min(raceDistance, longestRun) / Math.max(raceDistance, longestRun);
+      score += distanceRatio * 40;
+
+      // Pace match (30 points) - check if user pace aligns with typical race pace
+      const typicalRacePace = parseFloat(race.course_info?.typical_pace?.split('-')[0] || '8:00');
+      const paceDiff = Math.abs(avgPace - typicalRacePace);
+      if (paceDiff < 0.5) score += 30;
+      else if (paceDiff < 1.0) score += 20;
+      else if (paceDiff < 1.5) score += 10;
+
+      // Elevation match (20 points) - check if user has experience with similar elevation
+      const userElevation = runningWorkouts.filter(w => w.elevation_gain_ft).map(w => w.elevation_gain_ft);
+      if (userElevation.length > 0) {
+        const avgElevation = userElevation.reduce((sum, e) => sum + e, 0) / userElevation.length;
+        const raceElevation = race.elevation_gain_ft;
+        const elevationRatio = Math.min(raceElevation, avgElevation * raceDistance / longestRun) / 
+                               Math.max(raceElevation, avgElevation * raceDistance / longestRun);
+        score += elevationRatio * 20;
+      } else {
+        score += 10; // Neutral score if no elevation data
+      }
+
+      return Math.min(100, Math.round(score));
+    }
+
+    // Generate personalized race strategy
+    function generateRaceStrategy(race, userData) {
+      if (!userData || userData.length === 0) {
+        return {
+          summary: "Complete your first workout to get personalized race strategy!",
+          pacing: "Standard pacing strategy based on race distance.",
+          nutrition: "Standard race day nutrition recommendations.",
+          training: "Follow a standard training plan for your race distance."
+        };
+      }
+
+      const runningWorkouts = userData.filter(w => w.type === 'Run' && w.pace_min_mi);
+      if (runningWorkouts.length === 0) {
+        return {
+          summary: "Start logging running workouts to get personalized strategy!",
+          pacing: "Aim for a consistent pace throughout the race.",
+          nutrition: "Eat a light breakfast 2-3 hours before race start.",
+          training: "Build up weekly mileage gradually leading up to the race."
+        };
+      }
+
+      const avgPace = runningWorkouts.reduce((sum, w) => sum + w.pace_min_mi, 0) / runningWorkouts.length;
+      const longestRun = Math.max(...runningWorkouts.map(w => w.distance_miles || 0));
+      const raceDistance = race.distance_miles;
+
+      // Calculate predicted finish time
+      const predictedPace = avgPace * 1.1; // Add 10% for race day conditions
+      const predictedTime = predictedPace * raceDistance;
+      const hours = Math.floor(predictedTime / 60);
+      const minutes = Math.round(predictedTime % 60);
+
+      // Generate pacing strategy
+      let pacingStrategy = "";
+      if (raceDistance <= 6.2) {
+        pacingStrategy = `Based on your average pace of ${avgPace.toFixed(1)} min/mi, aim for a ${predictedPace.toFixed(1)} min/mi race pace. Start conservatively and build throughout.`;
+      } else if (raceDistance <= 13.1) {
+        pacingStrategy = `Target pace: ${predictedPace.toFixed(1)} min/mi. Negative split strategy - start 5-10 seconds slower per mile, then accelerate in the second half.`;
+      } else {
+        pacingStrategy = `Target pace: ${predictedPace.toFixed(1)} min/mi. Start 15-20 seconds slower than goal pace for the first 10 miles, then gradually increase.`;
+      }
+
+      // Generate summary
+      const summary = `Based on your ${runningWorkouts.length} recent runs (avg pace: ${avgPace.toFixed(1)} min/mi, longest: ${longestRun.toFixed(1)} mi), you're well-prepared for this ${raceDistance} mile race. Your predicted finish time is approximately ${hours}h ${minutes}m.`;
+
+      // Training recommendations
+      let trainingRec = "";
+      if (longestRun < raceDistance * 0.7) {
+        trainingRec = "Increase your long run distance gradually. Aim to complete at least one run at 70% of race distance before race day.";
+      } else if (longestRun < raceDistance * 0.9) {
+        trainingRec = "You're close! Add one more long run at 80-90% of race distance, then taper in the final 2 weeks.";
+      } else {
+        trainingRec = "Excellent preparation! You've covered the distance. Focus on maintaining fitness and tapering in the final 2 weeks.";
+      }
+
+      return {
+        summary,
+        pacing: pacingStrategy,
+        nutrition: raceDistance > 13.1 
+          ? "Pre-race: Carb-load 2-3 days before. Race day: 200-300 calories per hour of running. Focus on gels and sports drinks."
+          : "Pre-race: Light meal 2-3 hours before. Race day: Water at aid stations. Optional gel at halfway point for half marathon.",
+        training: trainingRec,
+        predictedPace: predictedPace.toFixed(1),
+        predictedTime: `${hours}h ${minutes}m`,
+        confidence: longestRun >= raceDistance * 0.7 ? "High" : "Moderate"
+      };
+    }
+
+    // Render race cards
+    function renderRaces(races) {
+      const container = document.getElementById('races-container');
+      
+      if (races.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🏃</div>
+            <h3>No races found</h3>
+            <p>Try adjusting your search or filters</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = races.map(race => {
+        const matchScore = calculateMatchScore(race, userPerformanceData);
+        const distanceLabels = {
+          '5k': '5K',
+          '10k': '10K',
+          'half-marathon': 'Half Marathon',
+          'marathon': 'Marathon',
+          'ultra': 'Ultra'
+        };
+
+        return `
+          <div class="race-card" onclick="openRaceDetail(${race.id})">
+            <div class="race-header">
+              <div>
+                <div class="race-title">${race.name}</div>
+                <div class="race-date">${new Date(race.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</div>
+              </div>
+              <div class="race-badge">${distanceLabels[race.distance] || race.distance}</div>
+            </div>
+            
+            <div class="race-match-score">
+              <div class="match-score-value">${matchScore}%</div>
+              <div class="match-score-label">Match Score</div>
+            </div>
+
+            <div class="race-details">
+              <div class="race-detail">
+                📍 <strong>${race.location}</strong>
+              </div>
+              <div class="race-detail">
+                📏 <strong>${race.distance_miles} mi</strong>
+              </div>
+              <div class="race-detail">
+                ⛰️ <strong>${race.elevation_gain_ft} ft</strong> elevation
+              </div>
+              <div class="race-detail">
+                🏁 <strong>${race.type}</strong>
+              </div>
+            </div>
+
+            <div class="race-actions">
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openRaceDetail(${race.id})">
+                View Details & Strategy
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); window.open('https://www.google.com/search?q=${encodeURIComponent(race.name + ' registration')}', '_blank')">
+                Register
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Open race detail modal
+    function openRaceDetail(raceId) {
+      const race = mockRaces.find(r => r.id === raceId);
+      if (!race) return;
+
+      const strategy = generateRaceStrategy(race, userPerformanceData);
+      const matchScore = calculateMatchScore(race, userPerformanceData);
+
+      const modalBody = document.getElementById('modal-body');
+      modalBody.innerHTML = `
+        <div class="modal-header">
+          <h2 class="modal-title">${race.name}</h2>
+          <p style="color: var(--neutral-700);">${race.date} • ${race.location}</p>
+        </div>
+
+        <div class="modal-section">
+          <h3 class="section-title">📊 Race Overview</h3>
+          <div class="course-info">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Distance</div>
+                <div class="info-value">${race.distance_miles} miles</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Elevation Gain</div>
+                <div class="info-value">${race.elevation_gain_ft} ft</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Difficulty</div>
+                <div class="info-value">${race.difficulty}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Type</div>
+                <div class="info-value">${race.type}</div>
+              </div>
+            </div>
+          </div>
+          <p style="color: var(--neutral-700); margin-top: 1rem; line-height: 1.8;">${race.description}</p>
+        </div>
+
+        <div class="modal-section">
+          <h3 class="section-title">🗺️ Course Information</h3>
+          <div class="course-info">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Terrain</div>
+                <div class="info-value">${race.course_info.terrain}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Elevation Profile</div>
+                <div class="info-value">${race.course_info.elevation_profile}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Avg Temperature</div>
+                <div class="info-value">${race.course_info.average_temperature}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Humidity</div>
+                <div class="info-value">${race.course_info.humidity}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3 class="section-title">🎯 Your Personalized Strategy</h3>
+          <div class="strategy-card">
+            <div class="strategy-header">
+              <div class="strategy-icon">🤖</div>
+              <div class="strategy-title">AI Analysis</div>
+            </div>
+            <div class="strategy-content">
+              ${strategy.summary}
+            </div>
+          </div>
+
+          <div class="strategy-card">
+            <div class="strategy-header">
+              <div class="strategy-icon">⏱️</div>
+              <div class="strategy-title">Pacing Strategy</div>
+            </div>
+            <div class="strategy-content">
+              ${strategy.pacing}
+            </div>
+            ${strategy.predictedPace ? `
+              <div class="pace-prediction">
+                <div class="pace-card">
+                  <div class="pace-label">Target Pace</div>
+                  <div class="pace-value">${strategy.predictedPace}</div>
+                  <div style="font-size: 0.75rem; color: var(--neutral-700); margin-top: 0.25rem;">min/mi</div>
+                </div>
+                <div class="pace-card">
+                  <div class="pace-label">Predicted Time</div>
+                  <div class="pace-value">${strategy.predictedTime}</div>
+                </div>
+                <div class="pace-card">
+                  <div class="pace-label">Confidence</div>
+                  <div class="pace-value" style="font-size: 1.25rem;">${strategy.confidence}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="strategy-card">
+            <div class="strategy-header">
+              <div class="strategy-icon">🍽️</div>
+              <div class="strategy-title">Nutrition Plan</div>
+            </div>
+            <div class="strategy-content">
+              ${strategy.nutrition}
+            </div>
+          </div>
+
+          <div class="strategy-card">
+            <div class="strategy-header">
+              <div class="strategy-icon">💪</div>
+              <div class="strategy-title">Training Recommendations</div>
+            </div>
+            <div class="strategy-content">
+              ${strategy.training}
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button class="btn btn-primary" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(race.name + ' registration')}', '_blank')">
+            Register for Race
+          </button>
+          <button class="btn btn-outline" onclick="closeModal()">
+            Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('race-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('race-modal').classList.remove('active');
+    }
+
+    function searchRaces() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      const distance = document.getElementById('filter-distance').value;
+      const location = document.getElementById('filter-location').value;
+      const dateRange = document.getElementById('filter-date').value;
+      const sortBy = document.getElementById('filter-sort').value;
+
+      let filtered = [...mockRaces];
+
+      // Apply filters
+      if (searchTerm) {
+        filtered = filtered.filter(race => 
+          race.name.toLowerCase().includes(searchTerm) ||
+          race.location.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (distance) {
+        filtered = filtered.filter(race => race.distance === distance);
+      }
+
+      // Sort
+      if (sortBy === 'match') {
+        filtered.sort((a, b) => 
+          calculateMatchScore(b, userPerformanceData) - calculateMatchScore(a, userPerformanceData)
+        );
+      } else if (sortBy === 'date') {
+        filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+      } else if (sortBy === 'distance') {
+        filtered.sort((a, b) => a.distance_miles - b.distance_miles);
+      }
+
+      renderRaces(filtered);
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadUserData();
+      renderRaces(mockRaces);
+      
+      // Add event listeners
+      document.getElementById('search-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchRaces();
+      });
+      
+      ['filter-distance', 'filter-location', 'filter-date', 'filter-sort'].forEach(id => {
+        document.getElementById(id).addEventListener('change', searchRaces);
+      });
+    });
+
+    // Close modal on outside click
+    document.getElementById('race-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'race-modal') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
+

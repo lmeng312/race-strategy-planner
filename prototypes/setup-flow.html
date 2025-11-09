@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Started - AI Health Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .onboarding-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+    }
+    
+    .hero-section {
+      text-align: center;
+      padding: var(--space-8) 0;
+    }
+    
+    .choice-card {
+      padding: var(--space-6);
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--neutral-200);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    
+    .choice-card:hover {
+      border-color: var(--primary-500);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+    
+    .choice-card.selected {
+      border-color: var(--primary-500);
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    }
+    
+    .app-connection {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-3);
+    }
+    
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: var(--neutral-100);
+    }
+    
+    .timeline {
+      position: relative;
+      padding-left: var(--space-8);
+    }
+    
+    .timeline-item {
+      position: relative;
+      padding-bottom: var(--space-6);
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -32px;
+      top: 8px;
+      bottom: -24px;
+      width: 2px;
+      background: var(--neutral-200);
+    }
+    
+    .timeline-item:last-child::before {
+      display: none;
+    }
+    
+    .timeline-dot {
+      position: absolute;
+      left: -40px;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary-500);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--primary-500);
+    }
+    
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+    }
+    
+    .feature-item {
+      text-align: center;
+      padding: var(--space-4);
+    }
+    
+    .checkmark {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--success);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-left: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="onboarding-container">
+    
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div style="font-size: 4rem; margin-bottom: var(--space-4);">🏃</div>
+      <h1 style="font-size: 2.5rem; margin-bottom: var(--space-3);">Welcome to AI Health Tracker</h1>
+      <p style="font-size: 1.25rem; color: var(--neutral-600); max-width: 600px; margin: 0 auto;">
+        Track your fitness, understand your performance, and optimize your health with AI-powered insights
+      </p>
+    </div>
+
+    <!-- What You'll Get -->
+    <div style="padding: var(--space-6); background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: var(--radius-lg); margin-bottom: var(--space-8);">
+      <h2 style="text-align: center; margin-bottom: var(--space-6);">What You'll Get</h2>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">📈</div>
+          <h4 style="margin-bottom: var(--space-2);">Performance Trends</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Track improvements over time with detailed charts
+          </p>
+        </div>
+        <div class="feature-item">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">🎯</div>
+          <h4 style="margin-bottom: var(--space-2);">Correlation Insights</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Discover what drives your best performances
+          </p>
+        </div>
+        <div class="feature-item">
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">💤</div>
+          <h4 style="margin-bottom: var(--space-2);">Recovery Tracking</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Monitor sleep, HRV, and readiness scores
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Choose Data Source -->
+    <div class="card" style="margin-bottom: var(--space-8);">
+      <h2 style="margin-bottom: var(--space-2);">Step 1: Choose Your Data Source</h2>
+      <p style="color: var(--neutral-600); margin-bottom: var(--space-6);">
+        How would you like to get started?
+      </p>
+      
+      <div class="grid grid-2" style="gap: var(--space-4);">
+        <div class="choice-card" onclick="selectChoice('api')">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: var(--space-3);">🔗</div>
+          <h3 style="text-align: center; margin-bottom: var(--space-2);">Connect Fitness Apps</h3>
+          <p style="text-align: center; color: var(--neutral-600); margin-bottom: var(--space-4);">
+            Automatically sync data from Strava, Garmin, Apple Health, and more
+          </p>
+          <ul style="margin-left: var(--space-6); color: var(--neutral-700);">
+            <li style="margin-bottom: var(--space-2);">✓ Automatic daily updates</li>
+            <li style="margin-bottom: var(--space-2);">✓ No manual data entry</li>
+            <li style="margin-bottom: var(--space-2);">✓ Real-time sync</li>
+          </ul>
+          <div style="text-align: center; margin-top: var(--space-4);">
+            <span class="badge badge-primary">Recommended</span>
+          </div>
+        </div>
+        
+        <div class="choice-card" onclick="selectChoice('file')">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: var(--space-3);">📁</div>
+          <h3 style="text-align: center; margin-bottom: var(--space-2);">Upload File</h3>
+          <p style="text-align: center; color: var(--neutral-600); margin-bottom: var(--space-4);">
+            Import your data from CSV or Excel files
+          </p>
+          <ul style="margin-left: var(--space-6); color: var(--neutral-700);">
+            <li style="margin-bottom: var(--space-2);">✓ No account connections</li>
+            <li style="margin-bottom: var(--space-2);">✓ Full privacy control</li>
+            <li style="margin-bottom: var(--space-2);">✓ Works with any device</li>
+          </ul>
+          <div style="text-align: center; margin-top: var(--space-4);">
+            <span class="badge badge-secondary">Privacy First</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Connection Details (shown when API selected) -->
+    <div id="apiDetails" style="display: none;">
+      <div class="card" style="margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-2);">Step 2: Connect Your Apps</h2>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-6);">
+          Choose which apps to connect. You can add more later.
+        </p>
+        
+        <div class="app-connection">
+          <div class="app-icon" style="background: #FC4C02;">
+            🏃
+          </div>
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 var(--space-1) 0;">Strava</h4>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Running, cycling, and other activities
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="connectApp('strava')">Connect</button>
+        </div>
+        
+        <div class="app-connection">
+          <div class="app-icon" style="background: #007CC3;">
+            ⌚
+          </div>
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 var(--space-1) 0;">Garmin Connect</h4>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Activities, sleep, HRV, and wellness data
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="connectApp('garmin')">Connect</button>
+        </div>
+        
+        <div class="app-connection">
+          <div class="app-icon" style="background: #FF2D55;">
+            🍎
+          </div>
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 var(--space-1) 0;">Apple Health</h4>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Steps, workouts, sleep, and health metrics
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="connectApp('apple')">Connect</button>
+        </div>
+        
+        <div class="app-connection">
+          <div class="app-icon" style="background: #0072C6;">
+            🍽️
+          </div>
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 var(--space-1) 0;">MyFitnessPal</h4>
+            <div style="font-size: 0.875rem; color: var(--neutral-600);">
+              Nutrition and calorie tracking
+            </div>
+          </div>
+          <button class="btn btn-secondary">Coming Soon</button>
+        </div>
+        
+        <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md); margin-top: var(--space-4);">
+          <div style="font-size: 0.875rem; color: var(--neutral-700);">
+            <strong>🔒 Your data is secure:</strong> We only request read-only access. You can disconnect at any time. We never share your data with third parties.
+          </div>
+        </div>
+      </div>
+      
+      <div class="card" style="margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-2);">Step 3: Initial Sync</h2>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-4);">
+          We'll fetch your last 30 days of data to establish baselines
+        </p>
+        
+        <div style="padding: var(--space-6); background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border-radius: var(--radius-md); text-align: center;">
+          <div style="font-size: 3rem; margin-bottom: var(--space-3);">⏱️</div>
+          <h3 style="margin-bottom: var(--space-2);">Estimated time: ~30 seconds</h3>
+          <p style="color: var(--neutral-600);">
+            This is a one-time process. Future syncs will be automatic and instant.
+          </p>
+        </div>
+        
+        <div style="margin-top: var(--space-6); text-align: center;">
+          <button class="btn btn-primary btn-lg" onclick="startSync()">Start Initial Sync →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Upload Details (shown when File selected) -->
+    <div id="fileDetails" style="display: none;">
+      <div class="card" style="margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-2);">Step 2: Upload Your Data</h2>
+        <p style="color: var(--neutral-600); margin-bottom: var(--space-6);">
+          Ready to import your fitness data from a file
+        </p>
+        
+        <div style="text-align: center; padding: var(--space-8);">
+          <div style="font-size: 4rem; margin-bottom: var(--space-4);">📤</div>
+          <h3 style="margin-bottom: var(--space-3);">Upload CSV or Excel File</h3>
+          <p style="color: var(--neutral-600); margin-bottom: var(--space-6); max-width: 500px; margin-left: auto; margin-right: auto;">
+            We support exports from Strava, Garmin, Apple Health, or use our template for manual entry
+          </p>
+          <button class="btn btn-primary btn-lg" onclick="window.location.href='file-upload.html'">Go to Upload Page →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learning Period Timeline -->
+    <div class="card" style="margin-bottom: var(--space-8);">
+      <h2 style="margin-bottom: var(--space-4);">What Happens Next: Your Learning Period</h2>
+      
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <h4 style="margin-bottom: var(--space-2);">Week 1: Basic Insights</h4>
+          <p style="color: var(--neutral-600);">
+            View activity summaries, sleep averages, and basic metrics. We start building your personal baselines.
+          </p>
+          <div style="margin-top: var(--space-2);">
+            <span class="badge badge-secondary">Available immediately</span>
+          </div>
+        </div>
+        
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <h4 style="margin-bottom: var(--space-2);">Week 2-3: Personalized Baselines</h4>
+          <p style="color: var(--neutral-600);">
+            Your normal HRV, typical sleep patterns, and usual training load are established. Readiness scores become more accurate.
+          </p>
+          <div style="margin-top: var(--space-2);">
+            <span class="badge badge-secondary">After 2 weeks</span>
+          </div>
+        </div>
+        
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <h4 style="margin-bottom: var(--space-2);">Week 4+: Correlation Insights</h4>
+          <p style="color: var(--neutral-600);">
+            AI discovers patterns in your data: "Your best performances occur after 8+ hours sleep" and other personalized insights.
+          </p>
+          <div style="margin-top: var(--space-2);">
+            <span class="badge badge-success">After 4 weeks ✨</span>
+          </div>
+        </div>
+      </div>
+      
+      <div style="padding: var(--space-4); background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: var(--radius-md); margin-top: var(--space-4);">
+        <h4 style="margin-bottom: var(--space-2);">💡 Pro Tip</h4>
+        <p style="color: var(--neutral-700); margin: 0;">
+          The more data you provide (sleep, HRV, nutrition), the better our insights become. Start with what you have, and add more sources over time.
+        </p>
+      </div>
+    </div>
+
+    <!-- Features Overview -->
+    <div class="card">
+      <h2 style="margin-bottom: var(--space-4); text-align: center;">You'll Have Access To</h2>
+      
+      <div class="grid grid-2" style="gap: var(--space-4);">
+        <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-2);">📊 Today View</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Daily readiness score, recovery metrics, and actionable insights every morning
+          </p>
+        </div>
+        
+        <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-2);">📈 Performance Trends</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Track pace, power, volume improvements over time with detailed charts
+          </p>
+        </div>
+        
+        <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-2);">🎯 Correlations</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Discover what factors drive your best performances (sleep, HRV, nutrition, rest)
+          </p>
+        </div>
+        
+        <div style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+          <h4 style="margin-bottom: var(--space-2);">📅 Weekly Reports</h4>
+          <p style="font-size: 0.875rem; color: var(--neutral-600);">
+            Comprehensive training load, sleep quality, and nutrition summaries
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let selectedChoice = null;
+    
+    function selectChoice(choice) {
+      selectedChoice = choice;
+      
+      // Update card styles
+      document.querySelectorAll('.choice-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      // Show appropriate details section
+      if (choice === 'api') {
+        document.getElementById('apiDetails').style.display = 'block';
+        document.getElementById('fileDetails').style.display = 'none';
+        
+        // Smooth scroll to details
+        setTimeout(() => {
+          document.getElementById('apiDetails').scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      } else {
+        document.getElementById('fileDetails').style.display = 'block';
+        document.getElementById('apiDetails').style.display = 'none';
+        
+        setTimeout(() => {
+          document.getElementById('fileDetails').scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      }
+    }
+    
+    function connectApp(app) {
+      const appNames = {
+        'strava': 'Strava',
+        'garmin': 'Garmin Connect',
+        'apple': 'Apple Health'
+      };
+      
+      // Simulate OAuth flow
+      alert(`Opening ${appNames[app]} authorization...\n\nIn a real app, this would redirect you to ${appNames[app]}'s OAuth consent screen.`);
+      
+      // Mark as connected
+      event.target.textContent = '✓ Connected';
+      event.target.classList.remove('btn-primary');
+      event.target.classList.add('btn-success');
+      event.target.disabled = true;
+    }
+    
+    function startSync() {
+      // Show loading state
+      event.target.textContent = 'Syncing data...';
+      event.target.disabled = true;
+      
+      // Simulate sync process
+      setTimeout(() => {
+        alert('✓ Initial sync complete!\n\nFetched 30 days of data:\n• 42 activities\n• 30 days of sleep data\n• 28 days of HRV readings\n\nRedirecting to your dashboard...');
+        
+        // Redirect to dashboard
+        window.location.href = 'health-dashboard.html';
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goals - Budget Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .goal-detail-card {
+      background: var(--white);
+      border: 2px solid var(--neutral-300);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+      transition: all 0.2s;
+    }
+
+    .goal-detail-card:hover {
+      border-color: var(--primary-400);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .goal-header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-6);
+    }
+
+    .goal-icon-large {
+      font-size: 3rem;
+      margin-right: var(--space-4);
+    }
+
+    .goal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin: var(--space-6) 0;
+      padding: var(--space-6);
+      background: var(--neutral-50);
+      border-radius: var(--radius-md);
+    }
+
+    .goal-stat {
+      text-align: center;
+    }
+
+    .goal-stat-label {
+      font-size: 0.75rem;
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-1);
+    }
+
+    .goal-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neutral-900);
+    }
+
+    .circular-progress {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+    }
+
+    .circular-progress svg {
+      transform: rotate(-90deg);
+    }
+
+    .circular-progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-left: 3px solid var(--neutral-300);
+      margin-left: var(--space-2);
+      position: relative;
+    }
+
+    .milestone.completed {
+      border-left-color: var(--success);
+    }
+
+    .milestone.active {
+      border-left-color: var(--primary-600);
+      background: var(--neutral-50);
+    }
+
+    .milestone-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--neutral-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      position: absolute;
+      left: -14px;
+    }
+
+    .milestone.completed .milestone-icon {
+      background: var(--success);
+      color: white;
+    }
+
+    .milestone.active .milestone-icon {
+      background: var(--primary-600);
+      color: white;
+    }
+
+    .contribution-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <a href="dashboard.html" style="text-decoration: none; color: var(--neutral-700); font-size: 1.25rem;">←</a>
+      <div class="header-title">Financial Goals</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary">+ Add New Goal</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Overall Progress -->
+    <div class="card" style="margin-bottom: var(--space-8);">
+      <h3 style="margin-bottom: var(--space-6);">Overall Progress</h3>
+      
+      <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: var(--space-8);">
+        <div class="circular-progress">
+          <svg width="200" height="200">
+            <circle cx="100" cy="100" r="90" stroke="#E5E7EB" stroke-width="12" fill="none"/>
+            <circle cx="100" cy="100" r="90" stroke="#10B981" stroke-width="12" fill="none"
+                    stroke-dasharray="565" stroke-dashoffset="283" stroke-linecap="round"/>
+          </svg>
+          <div class="circular-progress-text">
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--success);">48%</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Combined</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.875rem; color: var(--neutral-500); margin-bottom: var(--space-4);">
+            Goals Summary
+          </div>
+          <div style="display: flex; gap: var(--space-8);">
+            <div>
+              <div style="font-size: 2rem; font-weight: 700; color: var(--success);">2</div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500);">On Track</div>
+            </div>
+            <div>
+              <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">1</div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500);">Behind</div>
+            </div>
+            <div>
+              <div style="font-size: 2rem; font-weight: 700; color: var(--neutral-900);">3</div>
+              <div style="font-size: 0.875rem; color: var(--neutral-500);">Total</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goal 1: Emergency Fund -->
+    <div class="goal-detail-card">
+      <div class="goal-header-section">
+        <div style="display: flex; align-items: flex-start;">
+          <span class="goal-icon-large">🛡️</span>
+          <div>
+            <h2 style="margin-bottom: var(--space-2);">Emergency Fund</h2>
+            <div style="display: flex; gap: var(--space-3); align-items: center;">
+              <span class="badge badge-success">Priority 1</span>
+              <span class="badge badge-success">On Track</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">⚙️ Edit Goal</button>
+      </div>
+
+      <div class="goal-stats">
+        <div class="goal-stat">
+          <div class="goal-stat-label">Saved</div>
+          <div class="goal-stat-value text-success">$3,500</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Target</div>
+          <div class="goal-stat-value">$10,000</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Remaining</div>
+          <div class="goal-stat-value text-warning">$6,500</div>
+        </div>
+      </div>
+
+      <div class="progress-label">
+        <span class="label">35% Complete</span>
+        <span class="value">8 months remaining</span>
+      </div>
+      <div class="progress-bar" style="height: 12px;">
+        <div class="progress-fill" style="width: 35%;"></div>
+      </div>
+
+      <div class="ai-insight" style="margin-top: var(--space-6);">
+        <div class="ai-insight-header">
+          <span>✨</span>
+          <span>AI Insight</span>
+        </div>
+        <div class="ai-insight-content">
+          Your current pace of $500/month puts you <strong>2 weeks ahead of schedule</strong>! 🎉
+          <br><br>
+          💡 Consider increasing to $550/month to finish by May instead of June.
+        </div>
+        <div class="ai-insight-actions">
+          <button class="btn btn-primary btn-sm">Increase to $550</button>
+          <button class="btn btn-secondary btn-sm">Keep Current Pace</button>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-8);">
+        <h4 style="margin-bottom: var(--space-4);">Milestones</h4>
+        
+        <div class="milestone completed">
+          <div class="milestone-icon">✓</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">First $1,000 Saved</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Completed June 2025</div>
+          </div>
+          <div class="font-mono font-bold text-success">$1,000</div>
+        </div>
+
+        <div class="milestone completed">
+          <div class="milestone-icon">✓</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">1 Month of Expenses</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Completed August 2025</div>
+          </div>
+          <div class="font-mono font-bold text-success">$3,200</div>
+        </div>
+
+        <div class="milestone active">
+          <div class="milestone-icon">⏳</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">3 Months of Expenses (Current)</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Target: December 2025</div>
+          </div>
+          <div class="font-mono font-bold">$6,500</div>
+        </div>
+
+        <div class="milestone">
+          <div class="milestone-icon">○</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; color: var(--neutral-500);">6 Months of Expenses (Goal)</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Target: June 2026</div>
+          </div>
+          <div class="font-mono font-bold text-muted">$10,000</div>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-8);">
+        <h4 style="margin-bottom: var(--space-4);">Recent Contributions</h4>
+        <div class="contribution-row">
+          <div>
+            <div style="font-weight: 500;">Monthly Automatic Transfer</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Oct 15, 2025</div>
+          </div>
+          <div class="font-mono font-bold text-success">+$500</div>
+        </div>
+        <div class="contribution-row">
+          <div>
+            <div style="font-weight: 500;">Birthday Gift Deposit</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Oct 8, 2025</div>
+          </div>
+          <div class="font-mono font-bold text-success">+$200</div>
+        </div>
+        <div class="contribution-row">
+          <div>
+            <div style="font-weight: 500;">Monthly Automatic Transfer</div>
+            <div style="font-size: 0.875rem; color: var(--neutral-500);">Sep 15, 2025</div>
+          </div>
+          <div class="font-mono font-bold text-success">+$500</div>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-6); text-align: center;">
+        <button class="btn btn-primary">Make One-Time Contribution</button>
+        <button class="btn btn-secondary" style="margin-left: var(--space-3);">View Full History</button>
+      </div>
+    </div>
+
+    <!-- Goal 2: Pay Off Credit Card -->
+    <div class="goal-detail-card" style="border-color: var(--warning);">
+      <div class="goal-header-section">
+        <div style="display: flex; align-items: flex-start;">
+          <span class="goal-icon-large">💳</span>
+          <div>
+            <h2 style="margin-bottom: var(--space-2);">Pay Off Credit Card</h2>
+            <div style="display: flex; gap: var(--space-3); align-items: center;">
+              <span class="badge badge-info">Priority 2</span>
+              <span class="badge badge-warning">Slightly Behind</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">⚙️ Edit Goal</button>
+      </div>
+
+      <div class="goal-stats">
+        <div class="goal-stat">
+          <div class="goal-stat-label">Paid Off</div>
+          <div class="goal-stat-value text-success">$1,800</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Remaining</div>
+          <div class="goal-stat-value text-danger">$3,200</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Interest Rate</div>
+          <div class="goal-stat-value text-warning">18.5%</div>
+        </div>
+      </div>
+
+      <div class="progress-label">
+        <span class="label">64% Complete</span>
+        <span class="value">11 months remaining</span>
+      </div>
+      <div class="progress-bar" style="height: 12px;">
+        <div class="progress-fill warning" style="width: 64%;"></div>
+      </div>
+
+      <div class="ai-insight">
+        <div class="ai-insight-header">
+          <span>⚠️</span>
+          <span>Behind Schedule</span>
+        </div>
+        <div class="ai-insight-content">
+          You missed the extra $150 payment last month. To get back on track:
+          <br><br>
+          <strong>Option 1:</strong> Make a one-time $150 catch-up payment<br>
+          <strong>Option 2:</strong> Increase monthly payment to $325 for next 2 months<br>
+          <strong>Option 3:</strong> Extend timeline by 1 month
+          <br><br>
+          <strong>Interest saved by staying on track: $423</strong> 💰
+        </div>
+        <div class="ai-insight-actions">
+          <button class="btn btn-primary btn-sm">Make $150 Payment</button>
+          <button class="btn btn-secondary btn-sm">Adjust Strategy</button>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-6); padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+        <h4 style="margin-bottom: var(--space-3);">Debt Strategy: Avalanche Method</h4>
+        <p style="font-size: 0.875rem; color: var(--neutral-600); line-height: 1.6;">
+          Paying highest interest rate first (18.5% APR). This saves you the most money in interest charges compared to the snowball method.
+        </p>
+      </div>
+    </div>
+
+    <!-- Goal 3: Vacation Fund -->
+    <div class="goal-detail-card">
+      <div class="goal-header-section">
+        <div style="display: flex; align-items: flex-start;">
+          <span class="goal-icon-large">🏖️</span>
+          <div>
+            <h2 style="margin-bottom: var(--space-2);">Vacation Fund</h2>
+            <div style="display: flex; gap: var(--space-3); align-items: center;">
+              <span class="badge badge-info">Priority 3</span>
+              <span class="badge badge-success">On Track</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">⚙️ Edit Goal</button>
+      </div>
+
+      <div class="goal-stats">
+        <div class="goal-stat">
+          <div class="goal-stat-label">Saved</div>
+          <div class="goal-stat-value text-success">$1,200</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Target</div>
+          <div class="goal-stat-value">$3,000</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-label">Remaining</div>
+          <div class="goal-stat-value">$1,800</div>
+        </div>
+      </div>
+
+      <div class="progress-label">
+        <span class="label">40% Complete</span>
+        <span class="value">4 months remaining</span>
+      </div>
+      <div class="progress-bar" style="height: 12px;">
+        <div class="progress-fill" style="width: 40%;"></div>
+      </div>
+
+      <div style="margin-top: var(--space-6); padding: var(--space-4); background: #E0F2FE; border-radius: var(--radius-md); border-left: 3px solid var(--info);">
+        <div style="font-weight: 600; margin-bottom: var(--space-2);">🎯 Goal Details</div>
+        <div style="font-size: 0.875rem; color: var(--neutral-700);">
+          <strong>Destination:</strong> Hawaii<br>
+          <strong>Timeline:</strong> March 2026<br>
+          <strong>Monthly Contribution:</strong> $450<br>
+          <strong>Status:</strong> Right on schedule!
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+
+
