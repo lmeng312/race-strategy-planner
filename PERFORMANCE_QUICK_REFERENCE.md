@@ -29,7 +29,7 @@ curl http://localhost:8001/api/cache/stats
 ### 1. Edit Your `.env` File
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 nano .env
 ```
 
@@ -61,7 +61,7 @@ MAX_WORKOUTS_PER_ANALYSIS=200
 
 ```bash
 lsof -ti:8001 | xargs kill -9
-.venv/bin/python health_main.py &
+python race_strategy_main.py &
 ```
 
 ---

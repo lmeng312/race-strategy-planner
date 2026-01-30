@@ -62,7 +62,7 @@ Your dashboard will now show:
 If you want to see MORE or FEWER workouts:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 # Load 200 workouts instead of 100
 .venv/bin/python -c "from load_strava_data import convert_strava_for_dashboard; convert_strava_for_dashboard('strava_converted.csv', 'my_strava_data.json', num_recent_workouts=200)"

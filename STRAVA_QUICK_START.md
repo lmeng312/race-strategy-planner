@@ -21,7 +21,8 @@ This will:
 
 ### Step 3: Test Locally
 ```bash
-python backend/health_main.py
+cd backend
+python race_strategy_main.py
 ```
 
 Visit http://localhost:8001/dashboard.html - your data should load from the database!
@@ -120,7 +121,7 @@ OPENAI_API_KEY=your_openai_key_here
 ### Local Development
 ```bash
 # Start server
-cd backend && python health_main.py
+cd backend && python race_strategy_main.py
 
 # Reset local database
 rm fitness_tracker.db && python init_db.py

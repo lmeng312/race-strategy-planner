@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Training Progress - Race Strategy Planner</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Primary Colors */
+      --primary: #FAFF00;
+      --primary-dark: #D4FF00;
+      --primary-gradient: linear-gradient(135deg, #FAFF00 0%, #D4FF00 100%);
+      
+      /* Status Colors */
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      
+      /* Workout Type Colors */
+      --workout-easy: #3B82F6;
+      --workout-tempo: #F59E0B;
+      --workout-interval: #EF4444;
+      --workout-long: #8B5CF6;
+      --workout-cross: #10B981;
+      --workout-rest: #6B7280;
+      
+      /* Base Colors */
+      --black: #000000;
+      --dark-card: #1F1F1F;
+      --dark-card-hover: #2A2A2A;
+      
+      /* Neutral Colors */
+      --neutral-50: #F9FAFB;
+      --neutral-100: #F3F4F6;
+      --neutral-200: #E5E7EB;
+      --neutral-700: #B0B0B0;
+      --neutral-800: #808080;
+      --neutral-900: #FFFFFF;
+      
+      /* Spacing System */
+      --spacing-xs: 0.25rem;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 3rem;
+      
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --font-size-metric: 2.5rem;
+      --font-size-heading: 1.75rem;
+      --font-size-subheading: 1.25rem;
+      --font-size-body: 1rem;
+      --font-weight-bold: 700;
+      --font-weight-semibold: 600;
+      --font-weight-normal: 400;
+      
+      /* Effects */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 20px rgba(0,0,0,0.3);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 20px rgba(250, 255, 0, 0.3);
+      --shadow-glow-hover: 0 0 30px rgba(250, 255, 0, 0.5);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--black);
+      color: var(--neutral-900);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: var(--spacing-lg) var(--spacing-xl);
+      margin-bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+      background: rgba(50, 50, 50, 0.4);
+      backdrop-filter: blur(20px);
+      padding: var(--spacing-sm) var(--spacing-lg);
+      border-radius: 50px;
+      width: 100%;
+      max-width: 1400px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h1 {
+      font-size: var(--font-size-heading);
+      font-weight: var(--font-weight-bold);
+      color: var(--neutral-900);
+    }
+
+    h2 {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--spacing-md);
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: var(--font-weight-semibold);
+      color: var(--neutral-900);
+    }
+
+    .card-title {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-md);
+      color: var(--neutral-900);
+    }
+
+    .btn {
+      padding: 0.625rem 1.5rem;
+      border-radius: 50px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--black);
+      box-shadow: 0 0 20px rgba(250, 255, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 30px rgba(250, 255, 0, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--neutral-700);
+      border: none;
+    }
+
+    .btn-secondary:hover {
+      color: var(--neutral-900);
+    }
+
+    /* Navigation link styles */
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link.nav-active {
+      color: var(--primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .nav-link.nav-active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      font-size: 1.25rem;
+      color: var(--neutral-700);
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      color: var(--danger);
+    }
+
+    .card {
+      background: var(--dark-card);
+      border-radius: 16px;
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: var(--spacing-xl);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--neutral-900);
+    }
+
+    .why-on-track {
+      text-align: left;
+    }
+
+    .why-on-track ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .why-on-track li {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--neutral-800);
+    }
+
+    .why-on-track li:last-child {
+      border-bottom: none;
+    }
+
+    .why-on-track li::before {
+      content: "✓ ";
+      color: var(--success);
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: var(--spacing-lg);
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-md);
+    }
+
+    .metric-value {
+      font-size: var(--font-size-metric);
+      font-weight: var(--font-weight-bold);
+      font-family: var(--font-mono);
+      color: var(--primary);
+      line-height: 1.2;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .metric-label {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+      font-weight: var(--font-weight-normal);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .workouts-list {
+      margin-top: 1rem;
+    }
+
+    .workout-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .workout-info {
+      flex: 1;
+    }
+
+    .workout-date {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+      margin-bottom: 0.25rem;
+    }
+
+    .workout-details {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--neutral-800);
+    }
+
+    .workout-type {
+      padding: 0.375rem 0.875rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: all 0.2s ease;
+    }
+
+    .workout-type-icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* Workout type color coding */
+    .workout-type[data-type="easy"],
+    .workout-type[data-type="Easy"] {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--workout-easy);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .workout-type[data-type="tempo"],
+    .workout-type[data-type="Tempo"] {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--workout-tempo);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .workout-type[data-type="interval"],
+    .workout-type[data-type="Interval"] {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--workout-interval);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .workout-type[data-type="long_run"],
+    .workout-type[data-type="Long Run"],
+    .workout-type[data-type="long run"] {
+      background: rgba(139, 92, 246, 0.2);
+      color: var(--workout-long);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .workout-type[data-type="cross_training"],
+    .workout-type[data-type="Cross Training"],
+    .workout-type[data-type="cross training"] {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--workout-cross);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .workout-type[data-type="rest"],
+    .workout-type[data-type="Rest"] {
+      background: rgba(107, 114, 128, 0.2);
+      color: var(--workout-rest);
+      border: 1px solid rgba(107, 114, 128, 0.3);
+    }
+
+    .chart-container {
+      margin-top: 2rem;
+      height: 300px;
+      position: relative;
+    }
+
+    .race-countdown {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <h1>Race Strategy Planner</h1>
+      <div style="flex: 1;"></div>
+      <a href="/training-progress.html" class="btn btn-secondary nav-link" data-page="training-progress">Training Progress</a>
+      <a href="/race-strategy.html" class="btn btn-secondary nav-link" data-page="race-strategy">Training Plans</a>
+      <a href="/settings.html" class="btn btn-secondary nav-link" data-page="settings">Settings</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="loading" class="loading">Loading training progress...</div>
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <div id="content" style="display: none;">
+      <!-- Race Countdown -->
+      <div class="card" id="race-countdown-card" style="display: none;">
+        <div class="race-countdown" id="race-countdown"></div>
+      </div>
+
+      <!-- Training Insights Section -->
+      <div class="card">
+        <div class="why-on-track">
+          <ul id="why-on-track-list"></ul>
+        </div>
+      </div>
+
+      <!-- Training Metrics -->
+      <div class="card">
+        <h2 class="card-title">Training Metrics</h2>
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </div>
+
+      <!-- Performance Trend Chart -->
+      <div class="card">
+        <h2 class="card-title">Performance Trend</h2>
+        <div class="chart-container">
+          <canvas id="performance-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Workouts -->
+      <div class="card">
+        <h2 class="card-title">Recent Workouts</h2>
+        <div class="workouts-list" id="workouts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8001';
+
+    // Helper function to format pace from decimal minutes to MM:SS format
+    function formatPace(paceMinPerMi) {
+      if (!paceMinPerMi) return 'N/A';
+      const minutes = Math.floor(paceMinPerMi);
+      const seconds = Math.round((paceMinPerMi - minutes) * 60);
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    async function loadTrainingProgress() {
+      try {
+        const response = await fetch(`${API_BASE}/api/training-progress`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        
+        renderTrainingProgress(data);
+      } catch (error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('error').textContent = `Error loading training progress: ${error.message}`;
+      }
+    }
+
+    function renderTrainingProgress(data) {
+      // Race countdown
+      if (data.metrics.upcoming_race) {
+        const race = data.metrics.upcoming_race;
+        const days = data.metrics.days_until_race;
+        document.getElementById('race-countdown-card').style.display = 'block';
+        document.getElementById('race-countdown').textContent = 
+          `${days} days until ${race.name} (${race.distance_mi} mi, goal: ${formatPace(race.goal_pace_min_mi)}/mi)`;
+      }
+
+      // Training insights list
+      const whyList = document.getElementById('why-on-track-list');
+      whyList.innerHTML = '';
+      
+      if (data.why_on_track && data.why_on_track.length > 0) {
+        data.why_on_track.forEach(reason => {
+          const li = document.createElement('li');
+          li.textContent = reason;
+          whyList.appendChild(li);
+        });
+      } else {
+        const li = document.createElement('li');
+        li.textContent = 'Add a race goal in Settings to see training insights';
+        li.style.color = 'var(--neutral-700)';
+        whyList.appendChild(li);
+      }
+
+      // Metrics
+      const metricsGrid = document.getElementById('metrics-grid');
+      metricsGrid.innerHTML = '';
+      
+      const metrics = [
+        { label: 'Weekly Volume', value: data.metrics.weekly_volume_miles ? `${data.metrics.weekly_volume_miles} mi` : '0 mi', key: 'weekly_volume_miles' },
+        { label: 'Average Pace', value: data.metrics.average_pace_min_mi ? `${formatPace(data.metrics.average_pace_min_mi)}/mi` : 'N/A', key: 'average_pace_min_mi' },
+        { label: 'Longest Run', value: data.metrics.longest_run_miles ? `${data.metrics.longest_run_miles} mi` : '0 mi', key: 'longest_run_miles' },
+        { label: 'Days Until Race', value: data.metrics.days_until_race || 'N/A', key: 'days_until_race' }
+      ];
+
+      metrics.forEach(metric => {
+        const div = document.createElement('div');
+        div.className = 'metric';
+        div.innerHTML = `
+          <div class="metric-value">${metric.value}</div>
+          <div class="metric-label">${metric.label}</div>
+        `;
+        metricsGrid.appendChild(div);
+      });
+
+      // Recent workouts
+      const workoutsList = document.getElementById('workouts-list');
+      workoutsList.innerHTML = '';
+      
+      if (data.recent_workouts && data.recent_workouts.length > 0) {
+        data.recent_workouts.slice(0, 10).forEach(workout => {
+          const div = document.createElement('div');
+          div.className = 'workout-item';
+          
+          const date = new Date(workout.date);
+          const workoutTypeRaw = (workout.workout_type || workout.type || 'Run').toLowerCase();
+          const workoutType = workoutTypeRaw.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+          
+          // Get workout icon
+          const workoutIcons = {
+            'easy': '🏃',
+            'tempo': '⚡',
+            'interval': '🔥',
+            'long run': '🏔️',
+            'long_run': '🏔️',
+            'cross training': '💪',
+            'cross_training': '💪',
+            'rest': '😴',
+            'race': '🏁'
+          };
+          const icon = workoutIcons[workoutTypeRaw] || '🏃';
+          
+          div.innerHTML = `
+            <div class="workout-info">
+              <div class="workout-date">${date.toLocaleDateString()}</div>
+              <div class="workout-details">
+                ${workout.distance_mi ? `${workout.distance_mi.toFixed(1)} mi` : ''}
+                ${workout.pace_min_mi ? `@ ${formatPace(workout.pace_min_mi)}/mi` : ''}
+                ${workout.duration_min ? `(${Math.round(workout.duration_min)} min)` : ''}
+              </div>
+            </div>
+            <div class="workout-type" data-type="${workoutType}">
+              <span class="workout-type-icon">${icon}</span>
+              <span>${workoutType}</span>
+            </div>
+          `;
+          workoutsList.appendChild(div);
+        });
+      } else {
+        workoutsList.innerHTML = '<p style="color: var(--neutral-700); padding: 2rem; text-align: center;">No recent workouts found.</p>';
+      }
+
+      // Performance chart
+      renderPerformanceChart(data.recent_workouts);
+    }
+
+    function calculateDistanceRanges(workouts) {
+      // Filter workouts with both distance and pace data
+      const validWorkouts = workouts.filter(w => w.distance_mi && w.pace_min_mi);
+      
+      if (validWorkouts.length === 0) {
+        return { ranges: [], hasData: false };
+      }
+      
+      // Extract and sort distances
+      const distances = validWorkouts.map(w => w.distance_mi).sort((a, b) => a - b);
+      const minDistance = distances[0];
+      const maxDistance = distances[distances.length - 1];
+      const distanceSpan = maxDistance - minDistance;
+      
+      // Determine optimal bin size based on data span
+      let binSize;
+      if (distanceSpan < 5) {
+        binSize = 0.5; // 0.5 mile increments for short distances
+      } else if (distanceSpan < 15) {
+        binSize = 2; // 2 mile increments for medium distances
+      } else {
+        binSize = 5; // 5 mile increments for long distances
+      }
+      
+      // Create ranges
+      const ranges = [];
+      let currentMin = Math.floor(minDistance / binSize) * binSize; // Round down to nearest bin
+      
+      // Ensure we have at least 4-6 ranges, but adjust if data is sparse
+      const targetRanges = Math.min(6, Math.max(4, Math.ceil(distanceSpan / binSize)));
+      const adjustedBinSize = distanceSpan / targetRanges;
+      
+      // Use adjusted bin size if it makes more sense
+      const finalBinSize = adjustedBinSize < binSize * 1.5 ? adjustedBinSize : binSize;
+      
+      // Create ranges
+      while (currentMin < maxDistance) {
+        const currentMax = currentMin + finalBinSize;
+        const rangeWorkouts = validWorkouts.filter(w => 
+          w.distance_mi >= currentMin && (currentMax >= maxDistance ? w.distance_mi <= currentMax : w.distance_mi < currentMax)
+        );
+        
+        if (rangeWorkouts.length > 0) {
+          const avgPace = rangeWorkouts.reduce((sum, w) => sum + w.pace_min_mi, 0) / rangeWorkouts.length;
+          
+          // Format label
+          let label;
+          if (currentMax >= maxDistance) {
+            label = `${currentMin.toFixed(1)}+ mi`;
+          } else {
+            label = `${currentMin.toFixed(1)}-${currentMax.toFixed(1)} mi`;
+          }
+          
+          ranges.push({
+            label: label,
+            min: currentMin,
+            max: currentMax >= maxDistance ? Infinity : currentMax,
+            avgPace: avgPace,
+            count: rangeWorkouts.length
+          });
+        }
+        
+        currentMin += finalBinSize;
+        
+        // Safety check to prevent infinite loops
+        if (ranges.length >= 10) break;
+      }
+      
+      // If we have very few ranges, try to create more granular ones
+      if (ranges.length < 3 && validWorkouts.length >= 4) {
+        // Use percentile-based ranges
+        const percentiles = [0, 25, 50, 75, 100];
+        const percentileValues = percentiles.map(p => {
+          const index = Math.floor((p / 100) * (distances.length - 1));
+          return distances[index];
+        });
+        
+        ranges.length = 0; // Clear existing ranges
+        
+        for (let i = 0; i < percentileValues.length - 1; i++) {
+          const rangeMin = percentileValues[i];
+          const rangeMax = percentileValues[i + 1];
+          const rangeWorkouts = validWorkouts.filter(w => 
+            w.distance_mi >= rangeMin && (i === percentileValues.length - 2 ? w.distance_mi <= rangeMax : w.distance_mi < rangeMax)
+          );
+          
+          if (rangeWorkouts.length > 0) {
+            const avgPace = rangeWorkouts.reduce((sum, w) => sum + w.pace_min_mi, 0) / rangeWorkouts.length;
+            let label;
+            if (i === percentileValues.length - 2) {
+              label = `${rangeMin.toFixed(1)}+ mi`;
+            } else {
+              label = `${rangeMin.toFixed(1)}-${rangeMax.toFixed(1)} mi`;
+            }
+            
+            ranges.push({
+              label: label,
+              min: rangeMin,
+              max: i === percentileValues.length - 2 ? Infinity : rangeMax,
+              avgPace: avgPace,
+              count: rangeWorkouts.length
+            });
+          }
+        }
+      }
+      
+      return { ranges: ranges, hasData: true };
+    }
+
+    function renderPerformanceChart(workouts) {
+      if (!workouts || workouts.length === 0) return;
+
+      const ctx = document.getElementById('performance-chart').getContext('2d');
+      
+      // Calculate distance ranges
+      const { ranges, hasData } = calculateDistanceRanges(workouts);
+      
+      if (!hasData || ranges.length === 0) {
+        // Fallback: show message
+        const chartContainer = document.getElementById('performance-chart').parentElement;
+        const existingMessage = chartContainer.querySelector('.no-data-message');
+        if (!existingMessage) {
+          const message = document.createElement('p');
+          message.className = 'no-data-message';
+          message.style.cssText = 'color: var(--neutral-700); padding: 2rem; text-align: center;';
+          message.textContent = 'No distance and pace data available for performance trend.';
+          chartContainer.appendChild(message);
+        }
+        // Hide canvas
+        document.getElementById('performance-chart').style.display = 'none';
+        return;
+      }
+      
+      // Show canvas if it was hidden
+      document.getElementById('performance-chart').style.display = 'block';
+      const existingMessage = document.getElementById('performance-chart').parentElement.querySelector('.no-data-message');
+      if (existingMessage) {
+        existingMessage.remove();
+      }
+      
+      // Extract labels and data for chart
+      const labels = ranges.map(r => r.label);
+      const paceData = ranges.map(r => r.avgPace);
+      const workoutCounts = ranges.map(r => r.count);
+
+      // Destroy existing chart if it exists
+      if (window.performanceChart) {
+        window.performanceChart.destroy();
+      }
+
+      window.performanceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Avg Pace (min/mi)',
+            data: paceData,
+            borderColor: '#FAFF00',
+            backgroundColor: 'rgba(250, 255, 0, 0.15)',
+            borderWidth: 2,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#FAFF00',
+            pointBorderColor: '#000000',
+            pointBorderWidth: 2,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: '#FFFFFF',
+                font: {
+                  size: 12,
+                  weight: '600'
+                }
+              },
+              display: true
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.9)',
+              titleColor: '#FAFF00',
+              bodyColor: '#FFFFFF',
+              borderColor: '#FAFF00',
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: {
+                label: function(context) {
+                  const rangeIndex = context.dataIndex;
+                  const range = ranges[rangeIndex];
+                  return [
+                    `Distance: ${range.label}`,
+                    `Avg Pace: ${formatPace(range.avgPace)}/mi`,
+                    `Workouts: ${range.count}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { 
+                color: '#B0B0B0',
+                font: {
+                  size: 11
+                },
+                maxRotation: 45,
+                minRotation: 45
+              },
+              grid: { 
+                color: 'rgba(255, 255, 255, 0.05)',
+                drawBorder: false
+              },
+              title: {
+                display: true,
+                text: 'Distance Range',
+                color: '#B0B0B0',
+                font: {
+                  size: 12,
+                  weight: '600'
+                }
+              }
+            },
+            y: {
+              ticks: { 
+                color: '#B0B0B0',
+                font: {
+                  size: 11
+                },
+                callback: function(value) {
+                  return formatPace(value);
+                }
+              },
+              grid: { 
+                color: 'rgba(255, 255, 255, 0.05)',
+                drawBorder: false
+              },
+              reverse: true,  // Lower pace is better
+              title: {
+                display: true,
+                text: 'Pace (min/mi)',
+                color: '#B0B0B0',
+                font: {
+                  size: 12,
+                  weight: '600'
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Set active navigation link
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop() || 'training-progress.html';
+      const pageName = currentPage.replace('.html', '');
+      
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('data-page');
+        if (linkPage === pageName) {
+          link.classList.add('nav-active');
+        } else {
+          link.classList.remove('nav-active');
+        }
+      });
+    }
+
+    // Load data on page load
+    setActiveNavLink();
+    loadTrainingProgress();
+  </script>
+</body>
+</html>
+

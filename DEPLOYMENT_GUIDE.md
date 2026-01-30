@@ -75,7 +75,7 @@ Start the server:
 
 ```bash
 cd backend
-python health_main.py
+python race_strategy_main.py
 ```
 
 Visit http://localhost:8001/dashboard.html and verify:
@@ -117,19 +117,18 @@ git push origin main
 2. Click "New +" → "Blueprint"
 3. Connect your GitHub repository
 4. Render will detect `render.yaml` and show:
-   - **fitness-tracker-db** (PostgreSQL database)
-   - **fitness-tracker-backend** (Web service)
+   - **race-strategy-planner-backend** (Web service with PostgreSQL)
 5. Click "Apply"
 
 ### 4.2 Configure Environment Variables
 
-While the services are deploying, go to the **fitness-tracker-backend** service:
+While the service is deploying, go to the **race-strategy-planner-backend** service:
 
 1. Go to "Environment" tab
 2. Add these environment variables:
 
 ```
-BASE_URL=https://fitness-tracker-backend.onrender.com  (or your actual URL)
+BASE_URL=https://race-strategy-planner-backend.onrender.com  (or your actual URL)
 STRAVA_CLIENT_ID=<from Step 2>
 STRAVA_CLIENT_SECRET=<from Step 2>
 STRAVA_WEBHOOK_VERIFY_TOKEN=<any random string>
@@ -143,7 +142,7 @@ OPENAI_API_KEY=<your OpenAI key>
 
 After deployment completes, note your app's URL:
 ```
-https://fitness-tracker-backend.onrender.com
+https://race-strategy-planner-backend.onrender.com
 ```
 
 ## Step 5: Update Strava App for Production
@@ -151,8 +150,8 @@ https://fitness-tracker-backend.onrender.com
 1. Go back to https://www.strava.com/settings/api
 2. Edit your application
 3. Update:
-   - **Website**: https://fitness-tracker-backend.onrender.com
-   - **Authorization Callback Domain**: fitness-tracker-backend.onrender.com
+   - **Website**: https://race-strategy-planner-backend.onrender.com
+   - **Authorization Callback Domain**: race-strategy-planner-backend.onrender.com
 4. Click "Update"
 
 ## Step 6: Initialize Production Database
@@ -161,7 +160,7 @@ https://fitness-tracker-backend.onrender.com
 
 From Render dashboard:
 
-1. Go to **fitness-tracker-backend** service
+1. Go to **race-strategy-planner-backend** service
 2. Click "Shell" tab
 3. Run:
 
@@ -176,7 +175,7 @@ This will:
 
 ### 6.2 Connect Strava (First Time)
 
-1. Visit your app: https://fitness-tracker-backend.onrender.com/settings.html
+1. Visit your app: https://race-strategy-planner-backend.onrender.com/settings.html
 2. Click "🔗 Connect to Strava"
 3. Authorize the app on Strava
 4. You'll be redirected back - your last 30 days of workouts will sync automatically!
@@ -191,14 +190,14 @@ From Render Shell:
 
 ```bash
 cd backend
-python setup_webhook.py https://fitness-tracker-backend.onrender.com/webhooks/strava
+python setup_webhook.py https://race-strategy-planner-backend.onrender.com/webhooks/strava
 ```
 
 You should see:
 ```
 ✅ Webhook subscription created successfully!
    Subscription ID: 12345
-   Callback URL: https://fitness-tracker-backend.onrender.com/webhooks/strava
+   Callback URL: https://race-strategy-planner-backend.onrender.com/webhooks/strava
 ```
 
 ### 7.2 Test It!
@@ -290,7 +289,7 @@ DATABASE_URL=sqlite:///./fitness_tracker.db
 ### Test Webhooks Locally with ngrok
 
 1. Install ngrok: https://ngrok.com/download
-2. Start your local server: `python health_main.py`
+2. Start your local server: `python race_strategy_main.py`
 3. In another terminal: `ngrok http 8001`
 4. Use the ngrok URL for webhook setup
 

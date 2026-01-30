@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Convert Strava activities CSV to Health Tracker format
+Convert Strava activities CSV to Race Strategy Planner format
 """
 
 import pandas as pd
 from datetime import datetime
 import sys
 
-def convert_strava_to_health_tracker(input_file, output_file):
-    """Convert Strava CSV to health tracker format"""
+def convert_strava_to_race_strategy(input_file, output_file):
+    """Convert Strava CSV to race strategy planner format"""
     
     # Read Strava CSV
     print(f"Reading {input_file}...")
@@ -16,8 +16,8 @@ def convert_strava_to_health_tracker(input_file, output_file):
     
     print(f"Found {len(df)} activities")
     
-    # Create new dataframe with health tracker format
-    health_data = []
+    # Create new dataframe with race strategy planner format
+    race_data = []
     
     for idx, row in df.iterrows():
         try:
@@ -101,38 +101,60 @@ def convert_strava_to_health_tracker(input_file, output_file):
                 'fat_g': None
             }
             
-            health_data.append(record)
+            race_data.append(record)
             
         except Exception as e:
             print(f"Warning: Skipping row {idx} due to error: {e}")
             continue
     
     # Create DataFrame
-    health_df = pd.DataFrame(health_data)
+    race_df = pd.DataFrame(race_data)
     
     # Sort by date
-    health_df = health_df.sort_values('date')
+    race_df = race_df.sort_values('date')
     
     # Save to CSV
-    health_df.to_csv(output_file, index=False)
-    print(f"\n✅ Converted {len(health_df)} activities")
+    race_df.to_csv(output_file, index=False)
+    print(f"\n✅ Converted {len(race_df)} activities")
     print(f"✅ Saved to: {output_file}")
     
     # Show summary
     print(f"\n📊 Summary:")
-    print(f"   Date range: {health_df['date'].min()} to {health_df['date'].max()}")
+    print(f"   Date range: {race_df['date'].min()} to {race_df['date'].max()}")
     print(f"   Activity types:")
-    for activity_type, count in health_df['activity_type'].value_counts().items():
+    for activity_type, count in race_df['activity_type'].value_counts().items():
         print(f"      - {activity_type}: {count}")
     
-    return health_df
+    return race_df
 
 
 if __name__ == "__main__":
-    input_file = "/Users/lmeng/Downloads/export_50398857/activities.csv"
-    output_file = "/Users/lmeng/fitness-tracker/backend/strava_converted.csv"
+    # Default paths - can be overridden via command line arguments
+    import os
+    default_input = os.path.expanduser("~/Downloads/export_*/activities.csv")
+    default_output = os.path.join(os.path.dirname(__file__), "strava_converted.csv")
     
-    df = convert_strava_to_health_tracker(input_file, output_file)
+    # Allow command line arguments
+    if len(sys.argv) > 1:
+        input_file = sys.argv[1]
+    else:
+        # Try to find Strava export in Downloads
+        import glob
+        matches = glob.glob(os.path.expanduser("~/Downloads/export_*/activities.csv"))
+        if matches:
+            input_file = matches[0]
+            print(f"Found Strava export: {input_file}")
+        else:
+            print("Usage: python convert_strava.py <input_csv_file> [output_csv_file]")
+            print(f"Or place your Strava export at: ~/Downloads/export_*/activities.csv")
+            sys.exit(1)
+    
+    if len(sys.argv) > 2:
+        output_file = sys.argv[2]
+    else:
+        output_file = default_output
+    
+    df = convert_strava_to_race_strategy(input_file, output_file)
     
     print(f"\n🎉 Ready to upload!")
     print(f"\nPreview (first 5 rows):")

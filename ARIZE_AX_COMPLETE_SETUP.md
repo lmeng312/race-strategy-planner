@@ -43,7 +43,7 @@ With Arize AX observability, you can:
 Create or update your backend `.env` file:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 # Create .env file with your credentials
 cat > .env << 'EOF'
@@ -58,7 +58,7 @@ OPENAI_API_KEY=your-openai-api-key-here
 ARIZE_SPACE_ID=your-space-id-here
 ARIZE_API_KEY=your-api-key-here
 
-# Optional: Custom project name (default: "ai-health-tracker")
+# Optional: Custom project name (default: "race-strategy-planner")
 # ARIZE_PROJECT_NAME=my-fitness-tracker
 
 # ============================================================================
@@ -90,7 +90,7 @@ openinference-instrumentation>=0.1.12
 If you need to reinstall:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 .venv/bin/pip install -r requirements.txt
 ```
 
@@ -100,11 +100,11 @@ cd /Users/lmeng/fitness-tracker/backend
 
 ```bash
 # Stop any running server
-pkill -f health_main.py
+pkill -f race_strategy_main.py
 
 # Start with Arize AX tracing
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python health_main.py
+cd backend
+python race_strategy_main.py
 ```
 
 **You should see:**
@@ -122,8 +122,8 @@ INFO:     Uvicorn running on http://0.0.0.0:8001
 
 ### Option 1: Use Your Strava Data
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python analyze_my_data.py
+cd backend
+python analyze_my_data.py
 ```
 
 ### Option 2: Use the Dashboard
@@ -146,7 +146,7 @@ curl -X POST http://localhost:8001/api/analyze-health \
 1. **Go to Arize**: [app.arize.com](https://app.arize.com)
 2. **Select Your Space**: Choose the space with your credentials
 3. **Navigate to Traces**: Click **"Traces"** in the left sidebar
-4. **Find Your Project**: Look for **"ai-health-tracker"** project
+4. **Find Your Project**: Look for **"race-strategy-planner"** project
 5. **Explore Traces**: Click on individual traces to see details
 
 ---
@@ -239,7 +239,7 @@ Track key metrics:
 
 **Check 1: Verify credentials**
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 cat .env | grep ARIZE
 ```
 
@@ -259,7 +259,7 @@ Look for:
 If you see: `ModuleNotFoundError: No module named 'arize'`
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 .venv/bin/pip install arize-otel openinference-instrumentation-langchain
 ```
 
@@ -275,10 +275,10 @@ This means tracing is being initialized multiple times. The code is designed to 
 
 ```bash
 # Restart the server cleanly
-pkill -f health_main.py
+pkill -f race_strategy_main.py
 sleep 2
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python health_main.py
+cd backend
+python race_strategy_main.py
 ```
 
 ---
@@ -330,7 +330,7 @@ Track token usage to understand LLM costs:
 - **Arize Documentation**: [docs.arize.com](https://docs.arize.com)
 - **MCP Server**: [Arize AX MCP Server Tracing Assistant](https://arize.com/docs/ax/tracing-assistant)
 - **OpenInference Spec**: [github.com/Arize-ai/openinference](https://github.com/Arize-ai/openinference)
-- **Your Project**: ai-health-tracker
+- **Your Project**: race-strategy-planner
 
 ---
 

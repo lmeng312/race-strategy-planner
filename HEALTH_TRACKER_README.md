@@ -99,7 +99,7 @@ cd backend
 
 ```bash
 cd backend
-python health_main.py
+python race_strategy_main.py
 ```
 
 Server will start on `http://localhost:8001`

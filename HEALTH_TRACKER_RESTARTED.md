@@ -56,7 +56,7 @@ To import newer Strava activities:
 1. **Export from Strava**: Download your latest activities as CSV
 2. **Convert the data**:
    ```bash
-   cd /Users/lmeng/fitness-tracker/backend
+   cd backend
    .venv/bin/python convert_strava.py
    ```
 3. **Reload for dashboard**:
@@ -98,7 +98,7 @@ If you see "localhost refused to connect":
 
 2. **Restart if needed**:
    ```bash
-   cd /Users/lmeng/fitness-tracker/backend
+   cd backend
    .venv/bin/python health_main.py
    ```
 

@@ -8,7 +8,9 @@ import requests
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 from sqlalchemy.orm import Session
-from models import User, Workout
+from models import User, Workout, WorkoutSplit
+import pytz
+from workout_classifier import classify_run_type_with_splits
 
 STRAVA_CLIENT_ID = os.getenv("STRAVA_CLIENT_ID")
 STRAVA_CLIENT_SECRET = os.getenv("STRAVA_CLIENT_SECRET")
@@ -33,7 +35,13 @@ class StravaClient:
             
         Returns:
             Authorization URL to redirect user to
+            
+        Raises:
+            ValueError: If STRAVA_CLIENT_ID is not configured
         """
+        if not STRAVA_CLIENT_ID:
+            raise ValueError("STRAVA_CLIENT_ID is not configured. Please set it in your .env file.")
+        
         params = {
             "client_id": STRAVA_CLIENT_ID,
             "redirect_uri": redirect_uri,
@@ -168,7 +176,60 @@ class StravaClient:
         return response.json()
     
     @staticmethod
-    def activity_to_workout(activity: Dict[str, Any], user_id: int) -> Workout:
+    def store_workout_splits(activity: Dict[str, Any], workout: Workout, db: Session):
+        """
+        Store splits/laps from Strava activity into database.
+        
+        Args:
+            activity: Strava activity dict with splits_standard and/or laps
+            workout: Workout model instance
+            db: Database session
+        """
+        # Store splits_standard (mile/km splits)
+        splits = activity.get("splits_standard", [])
+        for i, split in enumerate(splits):
+            distance_m = split.get("distance", 0)
+            moving_time_s = split.get("moving_time", 0)
+            distance_mi = distance_m / 1609.34 if distance_m > 0 else None
+            duration_min = moving_time_s / 60 if moving_time_s > 0 else None
+            pace_min_mi = duration_min / distance_mi if distance_mi and duration_min else None
+            elevation_ft = split.get("elevation_difference", 0) * 3.28084 if split.get("elevation_difference") else None
+            
+            workout_split = WorkoutSplit(
+                workout_id=workout.id,
+                split_number=i + 1,
+                distance_mi=distance_mi,
+                duration_min=duration_min,
+                pace_min_mi=pace_min_mi,
+                elevation_gain_ft=elevation_ft if elevation_ft and elevation_ft > 0 else None,
+                heart_rate_avg=split.get("average_heartrate")
+            )
+            db.add(workout_split)
+        
+        # Store laps (device-recorded intervals)
+        laps = activity.get("laps", [])
+        if laps:
+            # Start numbering after splits
+            start_num = len(splits) + 1
+            for i, lap in enumerate(laps):
+                distance_m = lap.get("distance", 0)
+                moving_time_s = lap.get("moving_time", 0)
+                distance_mi = distance_m / 1609.34 if distance_m > 0 else None
+                duration_min = moving_time_s / 60 if moving_time_s > 0 else None
+                pace_min_mi = duration_min / distance_mi if distance_mi and duration_min else None
+                
+                workout_split = WorkoutSplit(
+                    workout_id=workout.id,
+                    split_number=start_num + i,
+                    distance_mi=distance_mi,
+                    duration_min=duration_min,
+                    pace_min_mi=pace_min_mi,
+                    heart_rate_avg=lap.get("average_heartrate")
+                )
+                db.add(workout_split)
+    
+    @staticmethod
+    def activity_to_workout(activity: Dict[str, Any], user_id: int, db: Optional[Session] = None, goal_race_pace: Optional[float] = None) -> Workout:
         """
         Convert Strava activity data to Workout model
         
@@ -187,13 +248,27 @@ class StravaClient:
             # Remove timezone indicator if present (it's misleading - the time is already local)
             if local_date_str.endswith("Z"):
                 local_date_str = local_date_str[:-1]
-            start_date_local = datetime.fromisoformat(local_date_str)
-            workout_date = start_date_local.date()
+            
+            # Extract date directly from the string to avoid any timezone interpretation issues
+            # Format is "YYYY-MM-DDTHH:MM:SS", so we can just take the first 10 characters
+            date_part = local_date_str.split('T')[0]  # Get "YYYY-MM-DD" part
+            workout_date = datetime.strptime(date_part, '%Y-%m-%d').date()
         else:
-            # Fallback: parse UTC date (shouldn't happen with Strava API, but handle gracefully)
-            start_date_utc = datetime.fromisoformat(activity["start_date"].replace("Z", "+00:00"))
-            workout_date = start_date_utc.date()
-            print(f"⚠️  Warning: Using UTC date for activity {activity.get('id')} - may be off by one day")
+            # Fallback: parse UTC date and convert to Pacific Time
+            # Strava's start_date is in UTC
+            start_date_utc_str = activity["start_date"]
+            if start_date_utc_str.endswith("Z"):
+                start_date_utc_str = start_date_utc_str[:-1] + "+00:00"
+            
+            start_date_utc = datetime.fromisoformat(start_date_utc_str)
+            
+            # Convert UTC to Pacific Time
+            utc_tz = pytz.UTC
+            pt_tz = pytz.timezone('America/Los_Angeles')
+            start_date_utc = utc_tz.localize(start_date_utc) if start_date_utc.tzinfo is None else start_date_utc.replace(tzinfo=utc_tz)
+            start_date_pt = start_date_utc.astimezone(pt_tz)
+            workout_date = start_date_pt.date()
+            print(f"⚠️  Warning: Using UTC date for activity {activity.get('id')} - converted to PT")
         
         # Calculate pace if distance and duration available
         distance_mi = activity.get("distance", 0) / 1609.34  # meters to miles
@@ -203,7 +278,17 @@ class StravaClient:
         # Convert elevation to feet
         elevation_ft = activity.get("total_elevation_gain", 0) * 3.28084  # meters to feet
         
-        return Workout(
+        # Classify workout type using splits/laps if available
+        workout_type = None
+        workout_type_confidence = None
+        if activity.get("type") == "Run":
+            # Get user baselines if available (could be passed in or calculated)
+            user_baselines = {}  # TODO: Calculate from recent workouts
+            classification = classify_run_type_with_splits(activity, user_baselines, goal_race_pace)
+            workout_type = classification.get("workout_type", "unknown")
+            workout_type_confidence = classification.get("confidence", 0.5)
+        
+        workout = Workout(
             user_id=user_id,
             strava_activity_id=str(activity["id"]),
             date=workout_date,
@@ -213,8 +298,19 @@ class StravaClient:
             pace_min_mi=pace_min_mi,
             calories_burned=activity.get("calories"),
             elevation_gain_ft=elevation_ft if elevation_ft > 0 else None,
-            heart_rate_avg=activity.get("average_heartrate")
+            heart_rate_avg=activity.get("average_heartrate"),
+            workout_type=workout_type,
+            workout_type_confidence=workout_type_confidence
         )
+        
+        # Store splits if database session provided
+        # Only add to session if db is provided (for new workouts)
+        if db:
+            db.add(workout)
+            db.flush()  # Get workout.id
+            StravaClient.store_workout_splits(activity, workout, db)
+        
+        return workout
     
     @staticmethod
     def sync_recent_activities(user: User, db: Session, days: int = 30) -> int:
@@ -242,12 +338,27 @@ class StravaClient:
             per_page=100
         )
         
+        # Get goal race pace for better classification
+        from models import Race
+        from sqlalchemy import and_
+        today = datetime.now().date()
+        upcoming_race = db.query(Race).filter(
+            Race.user_id == user.id,
+            Race.date >= today
+        ).order_by(Race.date.asc()).first()
+        goal_race_pace = upcoming_race.goal_pace_min_mi if upcoming_race else None
+        
         new_count = 0
         updated_count = 0
+        errors = []
+        
         for summary in activities:
             # Check if activity already exists
             existing = db.query(Workout).filter(
-                Workout.strava_activity_id == str(summary["id"])
+                and_(
+                    Workout.user_id == user.id,
+                    Workout.strava_activity_id == str(summary["id"])
+                )
             ).first()
             
             try:
@@ -255,8 +366,9 @@ class StravaClient:
                 detailed_activity = StravaClient.get_activity_details(access_token, summary["id"])
                 
                 if existing:
-                    # Update existing workout with correct date and any other updated data
-                    workout = StravaClient.activity_to_workout(detailed_activity, user.id)
+                    # Update existing workout with latest data and classification
+                    # Don't add to session - just use it to get the data
+                    workout = StravaClient.activity_to_workout(detailed_activity, user.id, None, goal_race_pace)
                     # Update all fields from the new workout data
                     existing.date = workout.date
                     existing.type = workout.type
@@ -266,22 +378,33 @@ class StravaClient:
                     existing.calories_burned = workout.calories_burned
                     existing.elevation_gain_ft = workout.elevation_gain_ft
                     existing.heart_rate_avg = workout.heart_rate_avg
+                    existing.workout_type = workout.workout_type  # Update classification
+                    existing.workout_type_confidence = workout.workout_type_confidence
+                    
+                    # Update splits - delete old ones and add new ones
+                    db.query(WorkoutSplit).filter(WorkoutSplit.workout_id == existing.id).delete()
+                    StravaClient.store_workout_splits(detailed_activity, existing, db)
                     updated_count += 1
                 else:
                     # Create new workout with detailed data
-                    workout = StravaClient.activity_to_workout(detailed_activity, user.id)
-                    db.add(workout)
+                    workout = StravaClient.activity_to_workout(detailed_activity, user.id, db, goal_race_pace)
                     new_count += 1
                     
             except Exception as e:
-                print(f"⚠️ Failed to fetch details for activity {summary['id']}: {e}")
-                if not existing:
-                    # Fallback to summary data if detailed fetch fails (only for new workouts)
-                    workout = StravaClient.activity_to_workout(summary, user.id)
-                    db.add(workout)
-                    new_count += 1
+                error_msg = f"Failed to sync activity {summary.get('id', 'unknown')}: {str(e)}"
+                print(f"⚠️  {error_msg}")
+                errors.append(error_msg)
+                # Rollback this transaction to clear any partial state
+                db.rollback()
+                # Continue with next activity
+                continue
         
-        db.commit()
+        # Commit all successful changes
+        try:
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            raise Exception(f"Failed to commit sync changes: {str(e)}")
         if updated_count > 0:
             print(f"✅ Synced {new_count} new activities and updated {updated_count} existing activities from Strava")
         else:

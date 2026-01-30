@@ -1,6 +1,6 @@
 # Arize AX Quick Reference
 
-**Fast setup guide for adding Arize observability to your AI Health Tracker.**
+**Fast setup guide for adding Arize observability to Race Strategy Planner.**
 
 ---
 
@@ -20,8 +20,8 @@ echo "ARIZE_API_KEY=your-api-key" >> .env
 
 ### 3. Restart Server
 ```bash
-pkill -f health_main.py
-.venv/bin/python health_main.py
+pkill -f race_strategy_main.py
+python race_strategy_main.py
 ```
 
 **Done!** Traces are now flowing to Arize AX.
@@ -39,7 +39,7 @@ cd backend
 open http://localhost:8001/dashboard.html
 ```
 
-View traces: [app.arize.com](https://app.arize.com) → **ai-health-tracker** project
+View traces: [app.arize.com](https://app.arize.com) → **race-strategy-planner** project
 
 ---
 
@@ -123,7 +123,7 @@ See **`ARIZE_AX_SETUP.md`** for comprehensive setup guide.
 
 - **Arize Platform**: [app.arize.com](https://app.arize.com)
 - **Arize Docs**: [docs.arize.com](https://docs.arize.com)
-- **Your Project**: ai-health-tracker
+- **Your Project**: race-strategy-planner
 
 ---
 

@@ -1,19 +1,17 @@
-# 🏃 AI Health Tracker - Your Personal Setup
+# 🏃 Race Strategy Planner - Getting Started
 
 ## 🎉 Your Data is Ready!
 
-You've successfully imported **1,165 activities** from Strava covering **6 years** of training!
+You've successfully imported activities from Strava covering your training history!
 
 ### 📊 Your Stats at a Glance:
-- **Total Distance**: 4,771.8 miles
-- **Total Time**: 1,019 hours
-- **675 runs** @ avg 8:40/mile pace
-- **Best pace**: 4:54/mile 🔥
-- **Improvement**: 1.7% faster in 2024-2025!
+- View your training progress and race readiness
+- Analyze workout patterns and performance trends
+- Get personalized race pacing strategies
 
 ---
 
-## 🚀 How to Use Your Health Tracker
+## 🚀 How to Use Race Strategy Planner
 
 ### 1. **View Your Dashboard**
 
@@ -33,8 +31,8 @@ Features:
 
 Run this anytime to get fresh insights:
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python analyze_my_data.py
+cd backend
+python analyze_my_data.py
 ```
 
 This analyzes your last 6 months and gives you:
@@ -62,10 +60,10 @@ The AI will estimate:
 When you export more Strava activities:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
-# Convert new Strava export
-.venv/bin/python convert_strava.py
+# Convert new Strava export (place your Strava CSV in Downloads/export_*/activities.csv)
+python convert_strava.py ~/Downloads/export_*/activities.csv
 
 # Upload to system
 curl -X POST http://localhost:8001/api/upload-data \
@@ -84,7 +82,7 @@ curl -X POST http://localhost:8001/api/upload-data \
 ### Scripts:
 - `convert_strava.py` - Convert Strava exports to Imperial
 - `analyze_my_data.py` - Get AI insights
-- `health_main.py` - The backend server
+- `race_strategy_main.py` - The backend server
 
 ---
 
@@ -161,8 +159,8 @@ After 20+ workouts with recovery data, the system can detect:
 
 ### Server Not Running?
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python health_main.py
+cd backend
+python race_strategy_main.py
 ```
 
 ### Port 8001 In Use?
@@ -205,7 +203,7 @@ cd backend
 
 ## 🎉 You're All Set!
 
-Your AI Health Tracker is fully operational with:
+Your Race Strategy Planner is fully operational with:
 - ✅ 6 years of Strava data imported
 - ✅ Imperial units (miles, min/mile, mph)
 - ✅ AI-powered insights
@@ -217,7 +215,7 @@ Your AI Health Tracker is fully operational with:
 **Start exploring your data at:**
 http://localhost:8001/dashboard.html
 
-Questions? Check `HEALTH_TRACKER_README.md` for full documentation!
+Questions? Check `README.md` for full documentation!
 
 ---
 

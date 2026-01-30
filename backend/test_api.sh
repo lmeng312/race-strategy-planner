@@ -1,9 +1,9 @@
 #!/bin/bash
-# Quick API test script for AI Health Tracker
+# Quick API test script for Race Strategy Planner
 
 BASE_URL="http://localhost:8001"
 
-echo "🧪 AI Health Tracker - API Test Suite"
+echo "🧪 Race Strategy Planner - API Test Suite"
 echo "========================================"
 echo ""
 
@@ -61,10 +61,10 @@ curl -s -X POST "$BASE_URL/api/nutrition/estimate" \
 echo ""
 echo ""
 
-# Test 3: Simple Health Analysis
-echo -e "${BLUE}Test 3: Health Analysis (Last Week)${NC}"
-echo "POST $BASE_URL/api/analyze-health"
-curl -s -X POST "$BASE_URL/api/analyze-health" \
+# Test 3: Race Strategy Analysis
+echo -e "${BLUE}Test 3: Race Strategy Analysis (Last Week)${NC}"
+echo "POST $BASE_URL/api/analyze-race-strategy"
+curl -s -X POST "$BASE_URL/api/analyze-race-strategy" \
   -H "Content-Type: application/json" \
   -d @sample_data.json | jq '.readiness_score, .activity_summary[:200], .insights[0][:200]'
 echo ""

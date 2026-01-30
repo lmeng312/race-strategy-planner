@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Training Plan - Race Strategy Planner</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Primary Colors */
+      --primary: #FAFF00;
+      --primary-dark: #D4FF00;
+      --primary-gradient: linear-gradient(135deg, #FAFF00 0%, #D4FF00 100%);
+      
+      /* Status Colors */
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      
+      /* Workout Type Colors */
+      --workout-easy: #3B82F6;
+      --workout-tempo: #F59E0B;
+      --workout-interval: #EF4444;
+      --workout-long: #8B5CF6;
+      --workout-cross: #10B981;
+      --workout-rest: #6B7280;
+      
+      /* Base Colors */
+      --black: #000000;
+      --dark-card: #1F1F1F;
+      --dark-card-hover: #2A2A2A;
+      
+      /* Neutral Colors */
+      --neutral-50: #F9FAFB;
+      --neutral-100: #F3F4F6;
+      --neutral-200: #E5E7EB;
+      --neutral-700: #B0B0B0;
+      --neutral-800: #808080;
+      --neutral-900: #FFFFFF;
+      
+      /* Spacing System */
+      --spacing-xs: 0.25rem;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 3rem;
+      
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --font-size-metric: 2.5rem;
+      --font-size-heading: 1.75rem;
+      --font-size-subheading: 1.25rem;
+      --font-size-body: 1rem;
+      --font-weight-bold: 700;
+      --font-weight-semibold: 600;
+      --font-weight-normal: 400;
+      
+      /* Effects */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 20px rgba(0,0,0,0.3);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 20px rgba(250, 255, 0, 0.3);
+      --shadow-glow-hover: 0 0 30px rgba(250, 255, 0, 0.5);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--black);
+      color: var(--neutral-900);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: var(--spacing-lg) var(--spacing-xl);
+      margin-bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+      background: rgba(50, 50, 50, 0.4);
+      backdrop-filter: blur(20px);
+      padding: var(--spacing-sm) var(--spacing-lg);
+      border-radius: 50px;
+      width: 100%;
+      max-width: 1400px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--neutral-900);
+    }
+
+    .btn {
+      padding: 0.625rem 1.5rem;
+      border-radius: 50px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--black);
+      box-shadow: 0 0 20px rgba(250, 255, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 30px rgba(250, 255, 0, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--neutral-700);
+      border: none;
+    }
+
+    .btn-secondary:hover {
+      color: var(--neutral-900);
+    }
+
+    /* Navigation link styles */
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link.nav-active {
+      color: var(--primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .nav-link.nav-active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      font-size: 1.25rem;
+      color: var(--neutral-700);
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      color: var(--danger);
+    }
+
+    .card {
+      background: var(--dark-card);
+      border-radius: 16px;
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: var(--spacing-xl);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-title {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-md);
+      color: var(--neutral-900);
+    }
+
+    h1 {
+      font-size: var(--font-size-heading);
+      font-weight: var(--font-weight-bold);
+      color: var(--neutral-900);
+    }
+
+    h2 {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      color: var(--neutral-900);
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: var(--font-weight-semibold);
+      color: var(--neutral-900);
+    }
+
+    .race-header {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .race-name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .race-details {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1rem;
+      color: var(--neutral-800);
+    }
+
+    .race-detail-item {
+      text-align: center;
+    }
+
+    .race-detail-label {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .race-detail-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+    }
+
+    .course-map {
+      width: 100%;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .course-map iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+
+    .pacing-plan {
+      margin-top: 1rem;
+    }
+
+    .pacing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .pacing-table th,
+    .pacing-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pacing-table th {
+      color: var(--neutral-700);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .pacing-table td {
+      color: var(--neutral-800);
+    }
+
+    .pacing-table tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pace-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .recommendations {
+      margin-top: 1rem;
+    }
+
+    .recommendation-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid var(--info);
+    }
+
+    .recommendation-item.warning {
+      border-left-color: var(--warning);
+    }
+
+    .recommendation-item.success {
+      border-left-color: var(--success);
+    }
+
+    .recommendation-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--neutral-900);
+    }
+
+    .recommendation-text {
+      color: var(--neutral-800);
+      font-size: 0.875rem;
+    }
+
+    .strategy-analysis {
+      margin-top: 1rem;
+    }
+
+    .analysis-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .analysis-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--neutral-900);
+    }
+
+    .analysis-text {
+      color: var(--neutral-800);
+      line-height: 1.8;
+    }
+
+    .insight-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid var(--info);
+    }
+
+    .insight-item h4 {
+      color: var(--neutral-900);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .insight-item ul {
+      margin-left: 1.5rem;
+      margin-top: 0.5rem;
+      color: var(--neutral-800);
+    }
+
+    .insight-item li {
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .summary-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .summary-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .summary-points {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .summary-points li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      color: var(--neutral-800);
+      line-height: 1.6;
+    }
+
+    .summary-points li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .race-selector {
+      margin-bottom: 2rem;
+    }
+
+    .race-selector select {
+      background: var(--dark-card);
+      color: var(--neutral-900);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .race-selector select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: var(--dark-card);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--neutral-700);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      color: var(--neutral-900);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--neutral-900);
+      font-weight: 600;
+    }
+
+    .label-required::after {
+      content: " *";
+      color: var(--danger);
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="date"],
+    .form-group input[type="url"] {
+      width: 100%;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--neutral-900);
+      font-size: 1rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .help-text {
+      font-size: 0.875rem;
+      color: var(--neutral-700);
+      margin-top: 0.25rem;
+    }
+
+    .pace-input-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .pace-display {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .message-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .message-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <h1>Race Strategy Planner</h1>
+      <div style="flex: 1;"></div>
+      <a href="/training-progress.html" class="btn btn-secondary nav-link" data-page="training-progress">Training Progress</a>
+      <a href="/race-strategy.html" class="btn btn-secondary nav-link" data-page="race-strategy">Training Plans</a>
+      <a href="/settings.html" class="btn btn-secondary nav-link" data-page="settings">Settings</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <!-- Race Selector - Always visible -->
+    <div class="card race-selector" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <label for="race-select" style="color: var(--neutral-900); font-weight: 600;">Select Race:</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <button onclick="openAddRaceModal()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">+ Add Race</button>
+              <button id="edit-race-btn" onclick="openEditRaceModal()" class="btn btn-secondary" style="padding: 0.5rem; font-size: 1rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;" title="Edit Race">✏️</button>
+              <button id="regenerate-plan-btn" onclick="regeneratePlan()" class="btn btn-secondary" style="padding: 0.5rem; font-size: 1rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;" title="Regenerate Plan">🔄</button>
+            </div>
+      </div>
+      <select id="race-select" style="width: 100%; padding: 0.75rem; background: var(--dark-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--neutral-900); font-size: 1rem;">
+        <option value="">Loading races...</option>
+      </select>
+    </div>
+    
+    <!-- Loading state - appears below race selector -->
+    <div id="loading" class="loading" style="display: none;">Loading training plan...</div>
+
+    <div id="content" style="display: none;">
+
+      <!-- Race Header -->
+      <div class="card" id="race-header-card" style="display: none;">
+        <div class="race-header">
+          <div class="race-name" id="race-name"></div>
+          <div class="race-details" id="race-details"></div>
+        </div>
+      </div>
+
+      <!-- Course Map -->
+      <div class="card" id="course-map-card" style="display: none;">
+        <h2 class="card-title">Course Map</h2>
+        <div class="course-map" id="course-map">
+          Course map will be displayed here
+        </div>
+      </div>
+
+      <!-- Pacing Strategy -->
+      <div class="card" id="pacing-strategy-card" style="display: none;">
+        <h2 class="card-title">Pacing Strategy</h2>
+        <div class="pacing-plan">
+          <table class="pacing-table" id="pacing-table">
+            <thead>
+              <tr>
+                <th>Mile</th>
+                <th>Target Pace</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="pacing-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Race Day Recommendations -->
+      <div class="card" id="recommendations-card" style="display: none;">
+        <h2 class="card-title">Race Day Recommendations</h2>
+        <div class="recommendations" id="recommendations"></div>
+      </div>
+
+      <!-- Strategy Analysis -->
+      <div class="card" id="strategy-analysis-card" style="display: none;">
+        <h2 class="card-title">Strategy Analysis</h2>
+        <div class="strategy-analysis" id="strategy-analysis"></div>
+      </div>
+
+      <div class="card" id="reddit-insights-card" style="display: none;">
+        <h2 class="card-title">Reddit Insights</h2>
+        <div id="reddit-insights-content">
+          <div id="reddit-loading" style="display: none; text-align: center; padding: 2rem; color: var(--neutral-700);">
+            Loading Reddit insights...
+          </div>
+          <div id="reddit-not-configured" style="display: none; padding: 1rem; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--warning);">
+            <p style="color: var(--neutral-800); margin-bottom: 0.5rem;"><strong>Reddit API not configured</strong></p>
+            <p style="color: var(--neutral-700); font-size: 0.875rem;">To see insights from runners with similar goal times, configure the Reddit API in your settings.</p>
+          </div>
+          <div id="reddit-insights-data" style="display: none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8001';
+    let races = [];
+    let currentRaceId = null;
+
+    // Helper function to format pace from decimal minutes to MM:SS format
+    function formatPace(paceMinPerMi) {
+      if (!paceMinPerMi) return 'N/A';
+      const minutes = Math.floor(paceMinPerMi);
+      const seconds = Math.round((paceMinPerMi - minutes) * 60);
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // Parse and format activity summary text
+    function formatActivitySummary(summaryText, container) {
+      if (!summaryText) return;
+      
+      // Split by major sections (### headers)
+      const majorSections = summaryText.split(/(?=###)/);
+      
+      majorSections.forEach(majorSection => {
+        if (!majorSection.trim()) return;
+        
+        // Extract main title (### header)
+        const h3Match = majorSection.match(/###\s*(.+?)(?:\n|$)/);
+        if (!h3Match) return;
+        
+        const mainTitle = h3Match[1].trim();
+        let content = majorSection.replace(/###\s*.+?\n/, '').trim();
+        
+        // Create main section div
+        const mainSectionDiv = document.createElement('div');
+        mainSectionDiv.className = 'summary-section';
+        
+        const mainTitleEl = document.createElement('div');
+        mainTitleEl.className = 'summary-section-title';
+        mainTitleEl.style.fontSize = '1.1rem';
+        mainTitleEl.textContent = mainTitle;
+        mainSectionDiv.appendChild(mainTitleEl);
+        
+        // Now parse subsections (bold headers like **1. Title:**)
+        const contentDiv = document.createElement('div');
+        contentDiv.style.color = 'var(--neutral-800)';
+        contentDiv.style.lineHeight = '1.8';
+        
+        // Split by bold headers that look like subsection titles
+        const lines = content.split('\n');
+        let currentSubsection = null;
+        let currentList = null;
+        let currentPara = [];
+        
+        lines.forEach((line, index) => {
+          line = line.trim();
+          
+          // Check if this is a bold header (like **1. Title:** or **Title:**)
+          const boldHeaderMatch = line.match(/^\*\*(\d+\.\s*[^*]+)\*\*:?$/);
+          if (boldHeaderMatch) {
+            // Close previous subsection
+            if (currentList) {
+              if (currentSubsection) {
+                currentSubsection.appendChild(currentList);
+              } else {
+                contentDiv.appendChild(currentList);
+              }
+              currentList = null;
+            }
+            if (currentPara.length > 0) {
+              const p = document.createElement('p');
+              p.style.marginBottom = '0.75rem';
+              let paraText = currentPara.join(' ');
+              paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+              p.innerHTML = paraText;
+              if (currentSubsection) {
+                currentSubsection.appendChild(p);
+              } else {
+                contentDiv.appendChild(p);
+              }
+              currentPara = [];
+            }
+            
+            // Start new subsection
+            currentSubsection = document.createElement('div');
+            currentSubsection.style.marginTop = '1rem';
+            currentSubsection.style.marginBottom = '0.75rem';
+            
+            const subsectionTitle = document.createElement('div');
+            subsectionTitle.style.fontWeight = '600';
+            subsectionTitle.style.color = 'var(--neutral-900)';
+            subsectionTitle.style.marginBottom = '0.5rem';
+            subsectionTitle.textContent = boldHeaderMatch[1].trim();
+            currentSubsection.appendChild(subsectionTitle);
+            
+            contentDiv.appendChild(currentSubsection);
+            return;
+          }
+          
+          if (!line) {
+            // Empty line - close current list/para
+            if (currentPara.length > 0) {
+              const p = document.createElement('p');
+              p.style.marginBottom = '0.75rem';
+              let paraText = currentPara.join(' ');
+              paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+              p.innerHTML = paraText;
+              if (currentSubsection) {
+                currentSubsection.appendChild(p);
+              } else {
+                contentDiv.appendChild(p);
+              }
+              currentPara = [];
+            }
+            if (currentList) {
+              if (currentSubsection) {
+                currentSubsection.appendChild(currentList);
+              } else {
+                contentDiv.appendChild(currentList);
+              }
+              currentList = null;
+            }
+            return;
+          }
+          
+          // Check if it's a bullet point
+          if (/^[-*]\s/.test(line)) {
+            if (currentPara.length > 0) {
+              const p = document.createElement('p');
+              p.style.marginBottom = '0.75rem';
+              let paraText = currentPara.join(' ');
+              paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+              p.innerHTML = paraText;
+              if (currentSubsection) {
+                currentSubsection.appendChild(p);
+              } else {
+                contentDiv.appendChild(p);
+              }
+              currentPara = [];
+            }
+            
+            if (!currentList) {
+              currentList = document.createElement('ul');
+              currentList.className = 'summary-points';
+            }
+            
+            const li = document.createElement('li');
+            line = line.replace(/^[-*]\s*/, '');
+            line = line.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+            li.innerHTML = line;
+            currentList.appendChild(li);
+          } else if (/^\d+\.\s/.test(line)) {
+            // Numbered list item
+            if (currentPara.length > 0) {
+              const p = document.createElement('p');
+              p.style.marginBottom = '0.75rem';
+              let paraText = currentPara.join(' ');
+              paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+              p.innerHTML = paraText;
+              if (currentSubsection) {
+                currentSubsection.appendChild(p);
+              } else {
+                contentDiv.appendChild(p);
+              }
+              currentPara = [];
+            }
+            
+            if (!currentList) {
+              currentList = document.createElement('ul');
+              currentList.className = 'summary-points';
+            }
+            
+            const li = document.createElement('li');
+            line = line.replace(/^\d+\.\s*/, '');
+            line = line.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+            li.innerHTML = line;
+            currentList.appendChild(li);
+          } else {
+            // Regular text
+            if (currentList) {
+              if (currentSubsection) {
+                currentSubsection.appendChild(currentList);
+              } else {
+                contentDiv.appendChild(currentList);
+              }
+              currentList = null;
+            }
+            currentPara.push(line);
+          }
+        });
+        
+        // Handle remaining content
+        if (currentPara.length > 0) {
+          const p = document.createElement('p');
+          p.style.marginBottom = '0.75rem';
+          let paraText = currentPara.join(' ');
+          paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+          p.innerHTML = paraText;
+          if (currentSubsection) {
+            currentSubsection.appendChild(p);
+          } else {
+            contentDiv.appendChild(p);
+          }
+        }
+        if (currentList) {
+          if (currentSubsection) {
+            currentSubsection.appendChild(currentList);
+          } else {
+            contentDiv.appendChild(currentList);
+          }
+        }
+        
+        mainSectionDiv.appendChild(contentDiv);
+        container.appendChild(mainSectionDiv);
+      });
+    }
+
+    // Format insights array
+    function formatInsights(insights, container) {
+      if (!insights) return;
+      
+      // Handle both array and string
+      const insightsArray = Array.isArray(insights) ? insights : [insights];
+      
+      insightsArray.forEach((insight, index) => {
+        if (!insight || typeof insight !== 'string') return;
+        
+        // Split by major sections (### headers first, then ####)
+        const majorSections = insight.split(/(?=###)/);
+        
+        majorSections.forEach(majorSection => {
+          if (!majorSection.trim()) return;
+          
+          // Extract main title (### header)
+          const h3Match = majorSection.match(/###\s*(.+?)(?:\n|$)/);
+          if (h3Match) {
+            const mainTitle = h3Match[1].trim();
+            let content = majorSection.replace(/###\s*.+?\n/, '').trim();
+            
+            // Create main insight card
+            const mainInsightDiv = document.createElement('div');
+            mainInsightDiv.className = 'insight-item';
+            
+            const mainTitleEl = document.createElement('h4');
+            mainTitleEl.textContent = mainTitle;
+            mainInsightDiv.appendChild(mainTitleEl);
+            
+            // Now split by #### subsections
+            const subsections = content.split(/(?=####)/);
+            
+            subsections.forEach(subsection => {
+              if (!subsection.trim()) return;
+              
+              // Extract subsection title (#### header)
+              const h4Match = subsection.match(/####\s*(.+?)(?:\n|$)/);
+              let subsectionTitle = null;
+              let subsectionContent = subsection;
+              
+              if (h4Match) {
+                subsectionTitle = h4Match[1].trim();
+                subsectionContent = subsection.replace(/####\s*.+?\n/, '').trim();
+              }
+              
+              // Create subsection div
+              const subsectionDiv = document.createElement('div');
+              subsectionDiv.style.marginTop = subsectionTitle ? '1rem' : '0';
+              subsectionDiv.style.marginBottom = '0.75rem';
+              
+              if (subsectionTitle) {
+                const titleEl = document.createElement('div');
+                titleEl.style.fontWeight = '600';
+                titleEl.style.color = 'var(--neutral-900)';
+                titleEl.style.marginBottom = '0.5rem';
+                titleEl.textContent = subsectionTitle;
+                subsectionDiv.appendChild(titleEl);
+              }
+              
+              // Parse content
+              const contentDiv = document.createElement('div');
+              contentDiv.style.color = 'var(--neutral-800)';
+              contentDiv.style.lineHeight = '1.8';
+              
+              const lines = subsectionContent.split('\n');
+              let currentList = null;
+              let currentPara = [];
+              
+              lines.forEach((line, lineIndex) => {
+                line = line.trim();
+                if (!line) {
+                  if (currentPara.length > 0) {
+                    const p = document.createElement('p');
+                    p.style.marginBottom = '0.75rem';
+                    let paraText = currentPara.join(' ');
+                    paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                    p.innerHTML = paraText;
+                    contentDiv.appendChild(p);
+                    currentPara = [];
+                  }
+                  if (currentList) {
+                    contentDiv.appendChild(currentList);
+                    currentList = null;
+                  }
+                  return;
+                }
+                
+                // Check for bullet lists
+                if (/^[-*]\s/.test(line)) {
+                  if (currentPara.length > 0) {
+                    const p = document.createElement('p');
+                    p.style.marginBottom = '0.75rem';
+                    let paraText = currentPara.join(' ');
+                    paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                    p.innerHTML = paraText;
+                    contentDiv.appendChild(p);
+                    currentPara = [];
+                  }
+                  
+                  if (!currentList) {
+                    currentList = document.createElement('ul');
+                    currentList.style.marginLeft = '1.5rem';
+                    currentList.style.marginTop = '0.5rem';
+                    currentList.style.color = 'var(--neutral-800)';
+                  }
+                  
+                  const li = document.createElement('li');
+                  line = line.replace(/^[-*]\s*/, '');
+                  line = line.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                  li.innerHTML = line;
+                  currentList.appendChild(li);
+                } else if (/^\d+\.\s/.test(line)) {
+                  // Numbered list
+                  if (currentPara.length > 0) {
+                    const p = document.createElement('p');
+                    p.style.marginBottom = '0.75rem';
+                    let paraText = currentPara.join(' ');
+                    paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                    p.innerHTML = paraText;
+                    contentDiv.appendChild(p);
+                    currentPara = [];
+                  }
+                  
+                  if (!currentList) {
+                    currentList = document.createElement('ul');
+                    currentList.style.marginLeft = '1.5rem';
+                    currentList.style.marginTop = '0.5rem';
+                    currentList.style.color = 'var(--neutral-800)';
+                  }
+                  
+                  const li = document.createElement('li');
+                  line = line.replace(/^\d+\.\s*/, '');
+                  line = line.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                  li.innerHTML = line;
+                  currentList.appendChild(li);
+                } else {
+                  // Regular text
+                  if (currentList) {
+                    contentDiv.appendChild(currentList);
+                    currentList = null;
+                  }
+                  currentPara.push(line);
+                }
+              });
+              
+              // Handle remaining content
+              if (currentPara.length > 0) {
+                const p = document.createElement('p');
+                p.style.marginBottom = '0.75rem';
+                let paraText = currentPara.join(' ');
+                paraText = paraText.replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--neutral-900);">$1</strong>');
+                p.innerHTML = paraText;
+                contentDiv.appendChild(p);
+              }
+              if (currentList) {
+                contentDiv.appendChild(currentList);
+              }
+              
+              subsectionDiv.appendChild(contentDiv);
+              mainInsightDiv.appendChild(subsectionDiv);
+            });
+            
+            container.appendChild(mainInsightDiv);
+          }
+        });
+      });
+    }
+
+    async function loadRaces() {
+      try {
+        console.log('Loading races from:', `${API_BASE}/api/races`);
+        const response = await fetch(`${API_BASE}/api/races`);
+        
+        console.log('Response status:', response.status, response.ok);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Error response:', errorText);
+          throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+        }
+        
+        const data = await response.json();
+        console.log('Races data received:', data);
+        races = data.races || [];
+        
+        const select = document.getElementById('race-select');
+        if (!select) {
+          console.error('Race select element not found!');
+          return;
+        }
+        
+        select.innerHTML = '';
+        
+        if (races.length === 0) {
+          select.innerHTML = '<option value="">No races found. Add a race in Settings.</option>';
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('content').style.display = 'block';
+          
+          // Show helpful message
+          const content = document.getElementById('content');
+          if (content) {
+            const noRaceMsg = document.createElement('div');
+            noRaceMsg.className = 'card';
+            noRaceMsg.innerHTML = `
+              <h2 class="card-title">No Races Found</h2>
+              <p style="color: var(--neutral-800); margin-bottom: 1rem;">
+                To view a training plan, you need to add a race first. You can do this in Settings or use the "Add Race" button above.
+              </p>
+              <a href="/settings.html" class="btn btn-primary" style="display: inline-block; margin-top: 1rem;">Go to Settings</a>
+            `;
+            content.appendChild(noRaceMsg);
+          }
+        } else {
+          console.log(`Found ${races.length} races`);
+          select.innerHTML = '<option value="">Select a race...</option>';
+          // Sort races by date (upcoming first)
+          const sortedRaces = [...races].sort((a, b) => new Date(a.date) - new Date(b.date));
+          sortedRaces.forEach(race => {
+            const option = document.createElement('option');
+            const raceDate = new Date(race.date);
+            const today = new Date();
+            const isPast = raceDate < today;
+            const daysUntil = Math.ceil((raceDate - today) / (1000 * 60 * 60 * 24));
+            let label = `${race.name} - ${raceDate.toLocaleDateString()}`;
+            if (isPast) {
+              label += ' (Past)';
+            } else if (daysUntil <= 7) {
+              label += ` (${daysUntil} days)`;
+            }
+            option.value = race.id;
+            option.textContent = label;
+            select.appendChild(option);
+          });
+          
+          // Auto-select first upcoming race
+          const upcoming = sortedRaces.find(r => new Date(r.date) >= new Date());
+          if (upcoming) {
+            select.value = upcoming.id;
+            currentRaceId = upcoming.id;
+            loadTrainingPlan(upcoming.id);
+          } else if (sortedRaces.length > 0) {
+            // If no upcoming, select the most recent past race
+            select.value = sortedRaces[sortedRaces.length - 1].id;
+            currentRaceId = sortedRaces[sortedRaces.length - 1].id;
+            loadTrainingPlan(sortedRaces[sortedRaces.length - 1].id);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading races:', error);
+        const loadingEl = document.getElementById('loading');
+        if (loadingEl) {
+          loadingEl.style.display = 'none';
+        }
+        
+        const errorEl = document.getElementById('error');
+        if (errorEl) {
+          errorEl.style.display = 'block';
+          errorEl.textContent = `Error loading races: ${error.message}. Check the browser console for details.`;
+        } else {
+          console.error('Error element not found!');
+          alert(`Error loading races: ${error.message}`);
+        }
+        
+        // Also update the select dropdown to show error state
+        const select = document.getElementById('race-select');
+        if (select) {
+          select.innerHTML = '<option value="">Error loading races. Please refresh the page.</option>';
+        }
+      }
+    }
+
+    async function loadTrainingPlan(raceId) {
+      if (!raceId) {
+        document.getElementById('content').innerHTML = '<div class="card"><p>Please select a race to view the training plan.</p></div>';
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        return;
+      }
+      
+      try {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('content').style.display = 'none';
+        document.getElementById('error').style.display = 'none';
+        
+        // Show chatbot when race is loaded
+        showChatbotIfRaceSelected();
+        
+        const response = await fetch(`${API_BASE}/api/races/${raceId}/training-plan`);
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ detail: `HTTP ${response.status}` }));
+          throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        renderTrainingPlan(data, raceId);
+      } catch (error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('error').textContent = `Error loading training plan: ${error.message}`;
+        console.error('Training plan error:', error);
+      }
+    }
+
+    function renderTrainingPlan(planData, raceId) {
+      const content = document.getElementById('content');
+      // Don't clear the race selector - keep it visible
+      const raceSelector = document.querySelector('.race-selector');
+      const existingContent = content.querySelectorAll('.card:not(.race-selector)');
+      existingContent.forEach(el => el.remove());
+      
+      if (!planData.weeks || planData.weeks.length === 0) {
+        const errorCard = document.createElement('div');
+        errorCard.className = 'card';
+        errorCard.innerHTML = '<p>No training plan found. Generating plan...</p>';
+        content.appendChild(errorCard);
+        return;
+      }
+      
+      // Plan Overview
+      const race = races.find(r => r.id === raceId);
+      const today = new Date();
+      const raceDate = race ? new Date(race.date) : null;
+      const daysUntilRace = raceDate ? Math.ceil((raceDate - today) / (1000 * 60 * 60 * 24)) : null;
+      
+      // Create overview card
+      const overviewCard = document.createElement('div');
+      overviewCard.className = 'card';
+      const planStartDate = planData.plan_start_date ? new Date(planData.plan_start_date) : null;
+      const planStartStr = planStartDate ? planStartDate.toLocaleDateString() : 'Today';
+      
+      // Format last updated timestamp
+      let lastUpdatedStr = '';
+      if (planData.updated_at) {
+        lastUpdatedStr = new Date(planData.updated_at).toLocaleString('en-US', { 
+          month: 'short', 
+          day: 'numeric', 
+          year: 'numeric', 
+          hour: 'numeric', 
+          minute: '2-digit' 
+        });
+      }
+      
+      overviewCard.innerHTML = `
+        <div style="position: relative;">
+          <h2 class="card-title">Training Plan Overview</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+            ${race ? `<div><strong>Race:</strong> ${race.name}</div>` : ''}
+            ${daysUntilRace !== null ? `<div><strong>Days Until Race:</strong> ${daysUntilRace}</div>` : ''}
+            ${planStartDate ? `<div><strong>Plan Start:</strong> ${planStartStr}</div>` : ''}
+          </div>
+          ${planData.has_existing_races ? `<div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 4px solid var(--info);">
+            <strong>Note:</strong> This plan accounts for your other race training. Plan starts on ${planStartStr} to allow proper recovery and transition.
+          </div>` : ''}
+          ${planData.last_adjustment_reason && planData.last_adjustment_reason !== 'on_track' 
+            ? `<div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 4px solid var(--info);">
+                <strong>Last Adjustment:</strong> ${planData.last_adjustment_reason}
+              </div>`
+            : planData.last_adjustment_reason === 'on_track'
+            ? `<div style="margin-top: 1rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border-left: 4px solid var(--success);">
+                <strong>Status:</strong> Training is on track! No adjustments needed.
+              </div>`
+            : ''}
+          ${planData.rationale ? `<p style="margin-top: 1rem; color: var(--neutral-800);">${planData.rationale}</p>` : ''}
+          ${lastUpdatedStr ? `<div style="position: absolute; bottom: 0; right: 0; font-size: 0.75rem; color: var(--neutral-700); font-style: italic;">
+            Last updated: ${lastUpdatedStr}
+          </div>` : ''}
+        </div>
+      `;
+      content.appendChild(overviewCard);
+      
+      // Weekly View
+      planData.weeks.forEach(week => {
+        const weekCard = document.createElement('div');
+        weekCard.className = 'card';
+        weekCard.style.marginTop = '1.5rem';
+        
+        const weekTitle = document.createElement('h3');
+        weekTitle.className = 'card-title';
+        weekTitle.textContent = `Week ${week.week_number}`;
+        weekCard.appendChild(weekTitle);
+        
+        const weekStats = document.createElement('div');
+        weekStats.style.display = 'flex';
+        weekStats.style.gap = '1rem';
+        weekStats.style.marginTop = '0.5rem';
+        weekStats.style.marginBottom = '1rem';
+        weekStats.style.color = 'var(--neutral-800)';
+        weekStats.innerHTML = `
+          <span><strong>Planned Miles:</strong> ${week.total_planned_miles || 0}</span>
+          ${week.start_date ? `<span><strong>Start:</strong> ${new Date(week.start_date).toLocaleDateString()}</span>` : ''}
+        `;
+        weekCard.appendChild(weekStats);
+        
+        // Days grid
+        const daysGrid = document.createElement('div');
+        daysGrid.style.display = 'grid';
+        daysGrid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(250px, 1fr))';
+        daysGrid.style.gap = '1rem';
+        
+        week.days.forEach(day => {
+          const dayCard = document.createElement('div');
+          dayCard.style.padding = 'var(--spacing-md)';
+          dayCard.style.background = day.completed 
+            ? 'rgba(16, 185, 129, 0.1)' 
+            : new Date(day.date) < today 
+            ? 'rgba(107, 114, 128, 0.1)' 
+            : 'rgba(255, 255, 255, 0.05)';
+          dayCard.style.borderRadius = '12px';
+          dayCard.style.border = `2px solid ${day.completed ? 'var(--success)' : new Date(day.date) < today ? 'var(--neutral-700)' : 'transparent'}`;
+          dayCard.style.transition = 'all 0.3s ease';
+          dayCard.style.cursor = 'pointer';
+          
+          // Add hover effect
+          dayCard.addEventListener('mouseenter', function() {
+            if (!day.completed && new Date(day.date) >= today) {
+              this.style.transform = 'translateY(-2px)';
+              this.style.boxShadow = 'var(--shadow-md)';
+              this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+            }
+          });
+          dayCard.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+            this.style.borderColor = day.completed ? 'var(--success)' : new Date(day.date) < today ? 'var(--neutral-700)' : 'transparent';
+          });
+          
+          const dayDate = new Date(day.date);
+          const isToday = dayDate.toDateString() === today.toDateString();
+          
+          // Get workout icon and color
+          const workoutTypeRaw = (day.workout_type || 'rest').toLowerCase();
+          const workoutIcons = {
+            'easy': '🏃',
+            'tempo': '⚡',
+            'interval': '🔥',
+            'long run': '🏔️',
+            'long_run': '🏔️',
+            'cross training': '💪',
+            'cross_training': '💪',
+            'rest': '😴',
+            'race': '🏁'
+          };
+          const icon = workoutIcons[workoutTypeRaw] || '🏃';
+          
+          const workoutColors = {
+            'easy': 'var(--workout-easy)',
+            'tempo': 'var(--workout-tempo)',
+            'interval': 'var(--workout-interval)',
+            'long run': 'var(--workout-long)',
+            'long_run': 'var(--workout-long)',
+            'cross training': 'var(--workout-cross)',
+            'cross_training': 'var(--workout-cross)',
+            'rest': 'var(--workout-rest)',
+            'race': 'var(--primary)'
+          };
+          const workoutColor = workoutColors[workoutTypeRaw] || 'var(--neutral-700)';
+          
+          dayCard.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong style="color: var(--neutral-900);">${day.day_of_week || dayDate.toLocaleDateString('en-US', { weekday: 'long' })}</strong>
+              ${day.completed ? '<span style="color: var(--success); font-size: 0.875rem;">✓ Completed</span>' : ''}
+              ${isToday ? '<span style="color: var(--primary); font-size: 0.875rem;">Today</span>' : ''}
+            </div>
+            <div style="color: var(--neutral-800); font-size: 0.875rem; margin-bottom: 0.5rem;">
+              ${dayDate.toLocaleDateString()}
+            </div>
+            <div style="margin-bottom: 0.5rem;">
+              <span style="background: ${workoutColor}20; color: ${workoutColor}; padding: 0.375rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.375rem; border: 1px solid ${workoutColor}40;">
+                <span style="font-size: 1rem; line-height: 1;">${icon}</span>
+                <span>${day.workout_type.replace('_', ' ')}</span>
+              </span>
+            </div>
+            ${day.distance_mi ? `<div style="margin-bottom: 0.25rem;"><strong>Distance:</strong> ${day.distance_mi} mi</div>` : ''}
+            ${day.pace_min_mi ? `<div style="margin-bottom: 0.25rem;"><strong>Pace:</strong> ${formatPace(day.pace_min_mi.min)} - ${formatPace(day.pace_min_mi.max)} /mi</div>` : ''}
+            ${day.elevation_ft ? `<div style="margin-bottom: 0.25rem;"><strong>Elevation:</strong> ${Math.round(day.elevation_ft)} ft</div>` : ''}
+            ${day.instructions ? `<div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.1); color: var(--neutral-800); font-size: 0.875rem;">${day.instructions}</div>` : ''}
+          `;
+          
+          daysGrid.appendChild(dayCard);
+        });
+        
+        weekCard.appendChild(daysGrid);
+        content.appendChild(weekCard);
+      });
+      
+      document.getElementById('loading').style.display = 'none';
+      content.style.display = 'block';
+    }
+
+    function renderRaceStrategy(data) {
+      const race = data.race;
+      
+      // Race header
+      document.getElementById('race-header-card').style.display = 'block';
+      document.getElementById('race-name').textContent = race.name;
+      
+      const raceDetails = document.getElementById('race-details');
+      raceDetails.innerHTML = '';
+      
+      const details = [
+        { label: 'Date', value: new Date(race.date).toLocaleDateString() },
+        { label: 'Distance', value: `${race.distance_mi} mi` },
+        { label: 'Goal Pace', value: race.goal_pace_min_mi ? `${formatPace(race.goal_pace_min_mi)}/mi` : 'Not set' },
+        { label: 'Location', value: race.location || 'TBD' }
+      ];
+      
+      details.forEach(detail => {
+        const div = document.createElement('div');
+        div.className = 'race-detail-item';
+        div.innerHTML = `
+          <div class="race-detail-label">${detail.label}</div>
+          <div class="race-detail-value">${detail.value}</div>
+        `;
+        raceDetails.appendChild(div);
+      });
+
+      // Course map
+      document.getElementById('course-map-card').style.display = 'block';
+      const courseMapDiv = document.getElementById('course-map');
+      
+      // Clear any existing map
+      courseMapDiv.innerHTML = '';
+      
+      if (race.course_url) {
+        // If it's a Strava segment URL, embed it
+        if (race.course_url.includes('strava.com/segments/')) {
+          const segmentId = race.course_url.match(/segments\/(\d+)/)?.[1];
+          if (segmentId) {
+            courseMapDiv.innerHTML = `
+              <iframe 
+                src="https://www.strava.com/segments/${segmentId}/embed" 
+                height="400" 
+                width="100%" 
+                frameborder="0" 
+                scrolling="no"
+                style="border-radius: 8px;"
+              ></iframe>
+              <p style="margin-top: 0.5rem; text-align: center;">
+                <a href="${race.course_url}" target="_blank" style="color: var(--primary);">View on Strava</a>
+              </p>
+            `;
+          } else {
+            courseMapDiv.innerHTML = `<a href="${race.course_url}" target="_blank" style="color: var(--primary);">View course map</a>`;
+          }
+        } else {
+          // Regular URL - show as link
+          courseMapDiv.innerHTML = `<a href="${race.course_url}" target="_blank" style="color: var(--primary);">View course map</a>`;
+        }
+      } else if (race.location) {
+        // Use Leaflet.js to show location map (free, no API key needed)
+        courseMapDiv.innerHTML = '<div id="map"></div>';
+        
+        // Initialize map after DOM is ready
+        setTimeout(() => {
+          if (typeof L !== 'undefined') {
+            // Use OpenStreetMap (free, no API key)
+            const map = L.map('map').setView([0, 0], 2);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap contributors',
+              maxZoom: 19
+            }).addTo(map);
+            
+            // Geocode location using Nominatim (free OpenStreetMap geocoding)
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(race.location)}&limit=1`)
+              .then(response => response.json())
+              .then(data => {
+                if (data && data.length > 0) {
+                  const lat = parseFloat(data[0].lat);
+                  const lon = parseFloat(data[0].lon);
+                  map.setView([lat, lon], 13);
+                  L.marker([lat, lon]).addTo(map)
+                    .bindPopup(`<b>${race.name}</b><br>${race.location}`)
+                    .openPopup();
+                } else {
+                  // Fallback: show message
+                  courseMapDiv.innerHTML = `
+                    <div style="padding: 2rem; text-align: center; color: var(--neutral-700);">
+                      <p>Location: ${race.location}</p>
+                      <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+                        Could not find map coordinates. Add a Strava segment URL for better mapping.
+                      </p>
+                    </div>
+                  `;
+                }
+              })
+              .catch(error => {
+                console.error('Geocoding error:', error);
+                courseMapDiv.innerHTML = `
+                  <div style="padding: 2rem; text-align: center; color: var(--neutral-700);">
+                    <p>Location: ${race.location}</p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+                      Map unavailable. Add a Strava segment URL for better mapping.
+                    </p>
+                  </div>
+                `;
+              });
+          }
+        }, 100);
+      } else {
+        courseMapDiv.innerHTML = `
+          <div style="padding: 2rem; text-align: center; color: var(--neutral-700);">
+            <p>Course map not available</p>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+              Add a course URL (Strava segment) or location in Settings to see the map
+            </p>
+          </div>
+        `;
+      }
+
+      // Pacing plan
+      if (data.pacing_plan && data.pacing_plan.length > 0) {
+        document.getElementById('pacing-strategy-card').style.display = 'block';
+        const tbody = document.getElementById('pacing-tbody');
+        tbody.innerHTML = '';
+        
+        data.pacing_plan.forEach(mile => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${mile.mile}</td>
+            <td><span class="pace-value">${formatPace(mile.target_pace_min_mi)}/mi</span></td>
+            <td>${mile.notes || ''}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Recommendations
+      document.getElementById('recommendations-card').style.display = 'block';
+      const recommendations = document.getElementById('recommendations');
+      recommendations.innerHTML = '';
+      
+      // Build recommendations from strategy analysis
+      const recs = [];
+      
+      if (race.course_elevation_gain_ft) {
+        const elevationPerMile = race.course_elevation_gain_ft / race.distance_mi;
+        if (elevationPerMile > 50) {
+          recs.push({
+            type: 'warning',
+            title: 'Elevation Warning',
+            text: `This course has significant elevation gain (${race.course_elevation_gain_ft.toFixed(0)} ft total). Adjust your pace expectations for uphill sections.`
+          });
+        }
+      }
+      
+      if (data.strategy_analysis && data.strategy_analysis.recommendations) {
+        // Handle recommendations as array or string
+        const recommendations = Array.isArray(data.strategy_analysis.recommendations) 
+          ? data.strategy_analysis.recommendations 
+          : [data.strategy_analysis.recommendations];
+        
+        recommendations.forEach((rec, index) => {
+          if (rec && rec.trim()) {
+            recs.push({
+              type: 'info',
+              title: recommendations.length > 1 ? `Recommendation ${index + 1}` : 'Training Recommendation',
+              text: rec
+            });
+          }
+        });
+      }
+      
+      if (recs.length === 0) {
+        recs.push({
+          type: 'info',
+          title: 'General Race Tips',
+          text: 'Start conservatively, maintain your goal pace through the middle miles, and finish strong. Stay hydrated and fuel according to your plan.'
+        });
+      }
+      
+      recs.forEach(rec => {
+        const div = document.createElement('div');
+        div.className = `recommendation-item ${rec.type}`;
+        div.innerHTML = `
+          <div class="recommendation-title">${rec.title}</div>
+          <div class="recommendation-text">${rec.text}</div>
+        `;
+        recommendations.appendChild(div);
+      });
+
+      // Strategy analysis
+      if (data.strategy_analysis) {
+        document.getElementById('strategy-analysis-card').style.display = 'block';
+        const analysis = document.getElementById('strategy-analysis');
+        analysis.innerHTML = '';
+        
+        // Readiness Score
+        if (data.strategy_analysis.readiness_score !== undefined) {
+          const section = document.createElement('div');
+          section.className = 'analysis-section';
+          section.innerHTML = `
+            <h3>Readiness Score</h3>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--primary); font-family: var(--font-mono); margin-top: 0.5rem;">
+              ${data.strategy_analysis.readiness_score}/10
+            </div>
+          `;
+          analysis.appendChild(section);
+        }
+        
+        // Training Summary - Parse and format
+        if (data.strategy_analysis.activity_summary) {
+          const section = document.createElement('div');
+          section.className = 'analysis-section';
+          section.innerHTML = `
+            <h3>Training Summary</h3>
+            <div id="formatted-summary"></div>
+          `;
+          analysis.appendChild(section);
+          
+          // Parse and format the summary
+          formatActivitySummary(data.strategy_analysis.activity_summary, document.getElementById('formatted-summary'));
+        }
+        
+        // Key Insights - Parse and format
+        if (data.strategy_analysis.insights) {
+          const section = document.createElement('div');
+          section.className = 'analysis-section';
+          section.innerHTML = `
+            <h3>Key Insights</h3>
+            <div id="formatted-insights"></div>
+          `;
+          analysis.appendChild(section);
+          
+          // Format insights
+          formatInsights(data.strategy_analysis.insights, document.getElementById('formatted-insights'));
+        }
+      }
+
+      // Reddit Insights
+      if (data.reddit_insights) {
+        document.getElementById('reddit-insights-card').style.display = 'block';
+        document.getElementById('reddit-loading').style.display = 'none';
+        document.getElementById('reddit-not-configured').style.display = 'none';
+        document.getElementById('reddit-insights-data').style.display = 'block';
+        
+        const redditDiv = document.getElementById('reddit-insights-data');
+        redditDiv.innerHTML = '';
+        
+        const insights = data.reddit_insights;
+        
+        // Summary
+        if (insights.summary) {
+          const summarySection = document.createElement('div');
+          summarySection.className = 'analysis-section';
+          summarySection.innerHTML = `
+            <h3>Summary</h3>
+            <p class="analysis-text">${insights.summary}</p>
+            <p style="color: var(--neutral-700); font-size: 0.875rem; margin-top: 0.5rem;">
+              Based on ${insights.source_count} Reddit discussion${insights.source_count !== 1 ? 's' : ''} 
+              ${insights.subreddits_searched && insights.subreddits_searched.length > 0 
+                ? `from r/${insights.subreddits_searched.join(', r/')}` 
+                : ''}
+            </p>
+          `;
+          redditDiv.appendChild(summarySection);
+        }
+        
+        // Course Tips
+        if (insights.course_tips && insights.course_tips.length > 0) {
+          const tipsSection = document.createElement('div');
+          tipsSection.className = 'analysis-section';
+          tipsSection.innerHTML = `
+            <h3>Course Tips</h3>
+            <ul class="summary-points">
+              ${insights.course_tips.map(tip => `<li>${tip}</li>`).join('')}
+            </ul>
+          `;
+          redditDiv.appendChild(tipsSection);
+        }
+        
+        // Weather Patterns
+        if (insights.weather_patterns && insights.weather_patterns.length > 0) {
+          const weatherSection = document.createElement('div');
+          weatherSection.className = 'analysis-section';
+          weatherSection.innerHTML = `
+            <h3>Weather Patterns</h3>
+            <ul class="summary-points">
+              ${insights.weather_patterns.map(pattern => `<li>${pattern}</li>`).join('')}
+            </ul>
+          `;
+          redditDiv.appendChild(weatherSection);
+        }
+        
+        // Pacing Strategies
+        if (insights.pacing_strategies && insights.pacing_strategies.length > 0) {
+          const pacingSection = document.createElement('div');
+          pacingSection.className = 'analysis-section';
+          pacingSection.innerHTML = `
+            <h3>Pacing Strategies</h3>
+            <ul class="summary-points">
+              ${insights.pacing_strategies.map(strategy => `<li>${strategy}</li>`).join('')}
+            </ul>
+          `;
+          redditDiv.appendChild(pacingSection);
+        }
+        
+        // Common Mistakes
+        if (insights.common_mistakes && insights.common_mistakes.length > 0) {
+          const mistakesSection = document.createElement('div');
+          mistakesSection.className = 'analysis-section';
+          mistakesSection.innerHTML = `
+            <h3>Common Mistakes to Avoid</h3>
+            <ul class="summary-points">
+              ${insights.common_mistakes.map(mistake => `<li>${mistake}</li>`).join('')}
+            </ul>
+          `;
+          redditDiv.appendChild(mistakesSection);
+        }
+      } else {
+        // Check if Reddit is configured
+        fetch(`${API_BASE}/api/reddit/config`)
+          .then(res => res.json())
+          .then(config => {
+            if (!config.configured) {
+              document.getElementById('reddit-insights-card').style.display = 'block';
+              document.getElementById('reddit-loading').style.display = 'none';
+              document.getElementById('reddit-not-configured').style.display = 'block';
+              document.getElementById('reddit-insights-data').style.display = 'none';
+            } else {
+              document.getElementById('reddit-insights-card').style.display = 'none';
+            }
+          })
+          .catch(() => {
+            // Silently fail - don't show Reddit section if check fails
+            document.getElementById('reddit-insights-card').style.display = 'none';
+          });
+      }
+    }
+
+    // Race management functions
+    function openAddRaceModal() {
+      document.getElementById('modal-title').textContent = 'Add Race';
+      document.getElementById('race-id').value = '';
+      document.getElementById('race-form').reset();
+      document.getElementById('goal-pace-display').textContent = '';
+      document.getElementById('race-form-message').style.display = 'none';
+      
+      // Reset training preferences
+      document.getElementById('race-include-cross-training').checked = false;
+      document.querySelectorAll('.race-workout-day').forEach(cb => cb.checked = false);
+      
+      document.getElementById('race-modal').style.display = 'flex';
+    }
+
+    function openEditRaceModal() {
+      const raceId = parseInt(document.getElementById('race-select').value);
+      if (!raceId) return;
+      
+      // Find race in races array
+      const race = races.find(r => r.id === raceId);
+      if (!race) return;
+      
+      document.getElementById('modal-title').textContent = 'Edit Race';
+      document.getElementById('race-id').value = race.id;
+      document.getElementById('race-name').value = race.name;
+      document.getElementById('race-date').value = race.date;
+      document.getElementById('race-distance').value = race.distance_mi;
+      document.getElementById('race-location').value = race.location || '';
+      document.getElementById('race-elevation').value = race.course_elevation_gain_ft || '';
+      document.getElementById('race-course-url').value = race.course_url || '';
+      
+      // Calculate goal time
+      if (race.goal_time_seconds) {
+        const hours = Math.floor(race.goal_time_seconds / 3600);
+        const minutes = Math.floor((race.goal_time_seconds % 3600) / 60);
+        const seconds = race.goal_time_seconds % 60;
+        document.getElementById('goal-hours').value = hours;
+        document.getElementById('goal-minutes').value = minutes;
+        document.getElementById('goal-seconds').value = seconds;
+      } else {
+        document.getElementById('goal-hours').value = 0;
+        document.getElementById('goal-minutes').value = 0;
+        document.getElementById('goal-seconds').value = 0;
+      }
+      
+      // Load training preferences
+      document.getElementById('race-include-cross-training').checked = race.include_cross_training || false;
+      document.querySelectorAll('.race-workout-day').forEach(cb => {
+        cb.checked = race.preferred_workout_days && race.preferred_workout_days.includes(cb.value);
+      });
+      
+      updatePaceDisplay();
+      document.getElementById('race-form-message').style.display = 'none';
+      document.getElementById('race-modal').style.display = 'flex';
+    }
+
+    function closeRaceModal() {
+      document.getElementById('race-modal').style.display = 'none';
+    }
+
+    async function saveRace(event) {
+      event.preventDefault();
+      
+      const raceId = document.getElementById('race-id').value;
+      const name = document.getElementById('race-name').value;
+      const date = document.getElementById('race-date').value;
+      const distance = parseFloat(document.getElementById('race-distance').value);
+      const location = document.getElementById('race-location').value;
+      const elevation = document.getElementById('race-elevation').value ? parseFloat(document.getElementById('race-elevation').value) : null;
+      const courseUrl = document.getElementById('race-course-url').value;
+      
+      const hours = parseInt(document.getElementById('goal-hours').value) || 0;
+      const minutes = parseInt(document.getElementById('goal-minutes').value) || 0;
+      const seconds = parseInt(document.getElementById('goal-seconds').value) || 0;
+      const goalTimeSeconds = hours * 3600 + minutes * 60 + seconds;
+      
+      // Get training preferences
+      const includeCrossTraining = document.getElementById('race-include-cross-training').checked;
+      const preferredDays = Array.from(document.querySelectorAll('.race-workout-day:checked')).map(cb => cb.value);
+      
+      const raceData = {
+        name,
+        date,
+        distance_mi: distance,
+        location: location || null,
+        course_elevation_gain_ft: elevation,
+        course_url: courseUrl || null,
+        include_cross_training: includeCrossTraining,
+        preferred_workout_days: preferredDays.length > 0 ? preferredDays : null
+      };
+      
+      if (goalTimeSeconds > 0) {
+        raceData.goal_time_seconds = goalTimeSeconds;
+      }
+      
+      if (raceId) {
+        raceData.id = parseInt(raceId);
+      }
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/races`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(raceData)
+        });
+        
+        if (response.ok) {
+          const savedRace = await response.json();
+          showMessage('race-form-message', 'Race saved successfully! Regenerating training plan...', 'success');
+          
+          setTimeout(async () => {
+            closeRaceModal();
+            loadRaces();
+            
+            // Always regenerate training plan when race settings change
+            try {
+              const planResponse = await fetch(`${API_BASE}/api/races/${savedRace.id}/training-plan/generate`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                }
+              });
+              
+              if (planResponse.ok) {
+                // Switch to this race and load the new plan
+                document.getElementById('race-select').value = savedRace.id;
+                currentRaceId = savedRace.id;
+                loadTrainingPlan(savedRace.id);
+              }
+            } catch (error) {
+              console.error('Error regenerating plan:', error);
+              // Still try to load the race even if regeneration fails
+              document.getElementById('race-select').value = savedRace.id;
+              currentRaceId = savedRace.id;
+              loadTrainingPlan(savedRace.id);
+            }
+          }, 1000);
+        } else {
+          const error = await response.json();
+          showMessage('race-form-message', error.detail || 'Error saving race', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving race:', error);
+        showMessage('race-form-message', 'Error saving race: ' + error.message, 'error');
+      }
+    }
+
+    function updatePaceDisplay() {
+      const distance = parseFloat(document.getElementById('race-distance').value) || 0;
+      const hours = parseInt(document.getElementById('goal-hours').value) || 0;
+      const minutes = parseInt(document.getElementById('goal-minutes').value) || 0;
+      const seconds = parseInt(document.getElementById('goal-seconds').value) || 0;
+      const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+      
+      if (distance > 0 && totalSeconds > 0) {
+        const paceMinPerMi = (totalSeconds / 60) / distance;
+        document.getElementById('goal-pace-display').textContent = `Goal Pace: ${formatPace(paceMinPerMi)}/mi`;
+      } else {
+        document.getElementById('goal-pace-display').textContent = '';
+      }
+    }
+
+    function formatPace(paceMinPerMi) {
+      const minutes = Math.floor(paceMinPerMi);
+      const seconds = Math.round((paceMinPerMi - minutes) * 60);
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function showMessage(elementId, message, type) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = `message message-${type}`;
+      element.style.display = 'block';
+      
+      setTimeout(() => {
+        element.style.display = 'none';
+      }, 5000);
+    }
+
+    async function regeneratePlan() {
+      if (!currentRaceId) {
+        alert('Please select a race first');
+        return;
+      }
+      
+      if (!confirm('This will regenerate your training plan from scratch using your current settings. Continue?')) {
+        return;
+      }
+      
+      try {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('loading').textContent = 'Regenerating training plan with updated preferences...';
+        document.getElementById('content').style.display = 'none';
+        
+        const response = await fetch(`${API_BASE}/api/races/${currentRaceId}/training-plan/generate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (response.ok) {
+          // Reload the plan
+          loadTrainingPlan(currentRaceId);
+        } else {
+          const error = await response.json();
+          alert(`Error regenerating plan: ${error.detail || 'Unknown error'}`);
+          document.getElementById('loading').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error regenerating plan:', error);
+        alert('Error regenerating plan: ' + error.message);
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+
+    // Event listeners
+    document.getElementById('race-select').addEventListener('change', (e) => {
+      const raceId = parseInt(e.target.value);
+      const editBtn = document.getElementById('edit-race-btn');
+      
+      if (raceId) {
+        currentRaceId = raceId;
+        editBtn.style.display = 'block';
+        loadTrainingPlan(raceId);
+      } else {
+        editBtn.style.display = 'none';
+      }
+    });
+
+    // Initialize modal listeners when elements are available
+    function initModalListeners() {
+      const raceModal = document.getElementById('race-modal');
+      const generateModal = document.getElementById('generate-plan-modal');
+      
+      if (raceModal) {
+        raceModal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeRaceModal();
+          }
+        });
+      }
+
+      if (generateModal) {
+        generateModal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeGeneratePlanModal();
+          }
+        });
+      }
+
+      // Add event listeners for pace calculation
+      const raceDistance = document.getElementById('race-distance');
+      const goalHours = document.getElementById('goal-hours');
+      const goalMinutes = document.getElementById('goal-minutes');
+      const goalSeconds = document.getElementById('goal-seconds');
+      
+      if (raceDistance && goalHours && goalMinutes && goalSeconds) {
+        raceDistance.addEventListener('input', updatePaceDisplay);
+        goalHours.addEventListener('input', updatePaceDisplay);
+        goalMinutes.addEventListener('input', updatePaceDisplay);
+        goalSeconds.addEventListener('input', updatePaceDisplay);
+      }
+    }
+
+    // Load races on page load
+    // Set active navigation link
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop() || 'race-strategy.html';
+      const pageName = currentPage.replace('.html', '');
+      
+      // Debug logging
+      console.log('Setting active nav link. Current page:', currentPage, 'Page name:', pageName);
+      
+      const navLinks = document.querySelectorAll('.nav-link');
+      console.log('Found', navLinks.length, 'nav links');
+      
+      navLinks.forEach(link => {
+        const linkPage = link.getAttribute('data-page');
+        const linkText = link.textContent.trim();
+        console.log('Checking link:', linkText, 'data-page:', linkPage);
+        
+        if (linkPage === pageName) {
+          link.classList.add('nav-active');
+          console.log('✓ Added nav-active to:', linkText);
+        } else {
+          link.classList.remove('nav-active');
+        }
+      });
+    }
+    
+    // Initialize everything when DOM is ready
+    function init() {
+      console.log('Initializing page...');
+      setActiveNavLink();
+      loadRaces();
+      initModalListeners();
+    }
+    
+    // Run when DOM is fully ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOMContentLoaded - initializing');
+        init();
+      });
+    } else {
+      // DOM is already loaded
+      console.log('DOM already loaded - initializing');
+      init();
+    }
+  </script>
+
+  <!-- Add/Edit Race Modal -->
+  <div id="race-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="card-title" id="modal-title">Add Race</h2>
+        <button class="close-btn" onclick="closeRaceModal()">&times;</button>
+      </div>
+      
+      <div id="race-form-message" class="message"></div>
+      
+      <form id="race-form" onsubmit="saveRace(event)">
+        <input type="hidden" id="race-id" value="">
+        
+        <div class="form-group">
+          <label for="race-name" class="label-required">Race Name</label>
+          <input type="text" id="race-name" required placeholder="e.g., Boston Marathon">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="race-date" class="label-required">Race Date</label>
+            <input type="date" id="race-date" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="race-distance" class="label-required">Distance (miles)</label>
+            <input type="number" id="race-distance" step="0.1" min="0.1" required placeholder="26.2">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="goal-time">Goal Time</label>
+          <div class="pace-input-group">
+            <div>
+              <input type="number" id="goal-hours" min="0" max="23" placeholder="Hours" value="0">
+              <p class="help-text">Hours</p>
+            </div>
+            <div>
+              <input type="number" id="goal-minutes" min="0" max="59" placeholder="Minutes" value="0">
+              <p class="help-text">Minutes</p>
+            </div>
+            <div>
+              <input type="number" id="goal-seconds" min="0" max="59" placeholder="Seconds" value="0">
+              <p class="help-text">Seconds</p>
+            </div>
+          </div>
+          <div id="goal-pace-display" class="pace-display" style="font-size: 1rem;"></div>
+          <p class="help-text">Leave empty if you don't have a goal time yet</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="race-location">Location</label>
+          <input type="text" id="race-location" placeholder="e.g., Boston, MA">
+        </div>
+        
+        <div class="form-group">
+          <label for="race-elevation">Course Elevation Gain (feet)</label>
+          <input type="number" id="race-elevation" step="1" min="0" placeholder="Optional">
+          <p class="help-text">Total elevation gain for the course</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="race-course-url">Course Map URL</label>
+          <input type="url" id="race-course-url" placeholder="https://...">
+          <p class="help-text">Link to course map or elevation profile</p>
+        </div>
+        
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; margin-top: 1.5rem;">
+          <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: var(--neutral-900);">Training Preferences</h3>
+          <p style="font-size: 0.875rem; color: var(--neutral-700); margin-bottom: 1rem;">Set how you want to train for this specific race</p>
+          
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="race-include-cross-training" style="width: auto; cursor: pointer;">
+              <span>Include cross-training/strength training days</span>
+            </label>
+            <p class="help-text">Add 1-2 strength or cross-training days per week to your training plan</p>
+          </div>
+          
+          <div class="form-group">
+            <label>Preferred Workout Days</label>
+            <p class="help-text">Select the days you want to run for this race (leave empty for any day)</p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Monday" style="width: auto; cursor: pointer;">
+                <span>Monday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Tuesday" style="width: auto; cursor: pointer;">
+                <span>Tuesday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Wednesday" style="width: auto; cursor: pointer;">
+                <span>Wednesday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Thursday" style="width: auto; cursor: pointer;">
+                <span>Thursday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Friday" style="width: auto; cursor: pointer;">
+                <span>Friday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Saturday" style="width: auto; cursor: pointer;">
+                <span>Saturday</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" class="race-workout-day" value="Sunday" style="width: auto; cursor: pointer;">
+                <span>Sunday</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Race</button>
+          <button type="button" onclick="closeRaceModal()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Chatbot -->
+  <div id="chatbot-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: none;">
+    <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggle" onclick="toggleChatbot()" style="position: absolute; bottom: 0; right: 0; width: 60px; height: 60px; border-radius: 50%; background: var(--primary-gradient); border: none; box-shadow: var(--shadow-xl); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: all 0.3s ease;">
+      💬
+    </button>
+    
+    <!-- Chatbot Window -->
+    <div id="chatbot-window" style="position: absolute; bottom: 80px; right: 0; width: 380px; height: 500px; background: var(--dark-card); border-radius: 16px; box-shadow: var(--shadow-xl); border: 1px solid rgba(255, 255, 255, 0.1); display: none; flex-direction: column; overflow: hidden;">
+      <!-- Header -->
+      <div style="padding: 1rem; background: rgba(250, 255, 0, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <div>
+            <h3 style="margin: 0; font-size: 1rem; color: var(--neutral-900);">🏃 Race Assistant</h3>
+            <p style="margin: 0; font-size: 0.75rem; color: var(--neutral-700);">Ask me about your race!</p>
+          </div>
+          <button onclick="toggleChatbot()" style="background: none; border: none; color: var(--neutral-700); font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+        </div>
+        
+        <!-- Tabs -->
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="ask-tab" onclick="switchChatTab('ask')" class="chat-tab chat-tab-active">
+            💬 Ask
+          </button>
+          <button id="history-tab" onclick="switchChatTab('history')" class="chat-tab">
+            📋 History
+          </button>
+        </div>
+      </div>
+      
+      <!-- Ask Tab Content -->
+      <div id="ask-tab-content" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+        <!-- Suggested Questions -->
+        <div id="suggested-questions" style="padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.2);">
+          <p style="margin: 0 0 0.5rem 0; font-size: 0.75rem; color: var(--neutral-700); text-transform: uppercase; letter-spacing: 0.5px;">Suggested Questions:</p>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <button onclick="askQuestion('What are common tips people have about this race?')" class="suggested-question-btn">
+              What are common tips about this race?
+            </button>
+            <button onclick="askQuestion('What are the hardest segments in the race?')" class="suggested-question-btn">
+              What are the hardest segments?
+            </button>
+            <button onclick="askQuestion('What types of workouts do people recommend for preparing for this race?')" class="suggested-question-btn">
+              What workouts should I do to prepare?
+            </button>
+            <button onclick="askQuestion('What should I know about race day weather and conditions?')" class="suggested-question-btn">
+              What about race day weather?
+            </button>
+          </div>
+        </div>
+        
+        <!-- Chat Messages -->
+        <div id="chat-messages" style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+          <div style="text-align: center; color: var(--neutral-700); font-size: 0.875rem; margin-top: 2rem;">
+            👋 Hi! I'm your race assistant. Ask me anything about your training or race!
+          </div>
+        </div>
+      </div>
+      
+      <!-- History Tab Content -->
+      <div id="history-tab-content" style="display: none; flex: 1; overflow-y: auto; padding: 1rem;">
+        <div id="chat-history-list" style="display: flex; flex-direction: column; gap: 1rem;">
+          <!-- History items will be inserted here -->
+        </div>
+      </div>
+      
+      <!-- Input Area -->
+      <div style="padding: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.2);">
+        <form onsubmit="sendChatMessage(event)" style="display: flex; gap: 0.5rem;">
+          <input type="text" id="chat-input" placeholder="Ask a question..." style="flex: 1; padding: 0.75rem; background: var(--dark-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--neutral-900); font-size: 0.875rem;">
+          <button type="submit" style="padding: 0.75rem 1rem; background: var(--primary); color: var(--black); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.875rem;">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .suggested-question-btn {
+      background: rgba(250, 255, 0, 0.1);
+      border: 1px solid rgba(250, 255, 0, 0.2);
+      color: var(--neutral-900);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    
+    .suggested-question-btn:hover {
+      background: rgba(250, 255, 0, 0.2);
+      border-color: rgba(250, 255, 0, 0.4);
+      transform: translateX(4px);
+    }
+    
+    .back-to-suggestions-btn:hover {
+      background: rgba(250, 255, 0, 0.2) !important;
+      border-color: rgba(250, 255, 0, 0.4) !important;
+      transform: translateX(-4px);
+    }
+    
+    .chat-tab {
+      flex: 1;
+      padding: 0.5rem;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--neutral-700);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    
+    .chat-tab:hover {
+      background: rgba(250, 255, 0, 0.1);
+      border-color: rgba(250, 255, 0, 0.2);
+      color: var(--neutral-900);
+    }
+    
+    .chat-tab-active {
+      background: rgba(250, 255, 0, 0.15);
+      border-color: rgba(250, 255, 0, 0.3);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    
+    .history-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateX(4px);
+    }
+    
+    .history-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .history-item-time {
+      font-size: 0.7rem;
+      color: var(--neutral-700);
+    }
+    
+    .history-item-question {
+      font-size: 0.875rem;
+      color: var(--neutral-900);
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+    
+    .history-item-answer {
+      font-size: 0.75rem;
+      color: var(--neutral-700);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .chat-message {
+      padding: 0.75rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      max-width: 85%;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    
+    .chat-message-user {
+      background: var(--primary);
+      color: var(--black);
+      align-self: flex-end;
+      margin-left: auto;
+    }
+    
+    .chat-message-assistant {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--neutral-900);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    #chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    #chat-messages::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
+    }
+    
+    #chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(250, 255, 0, 0.3);
+      border-radius: 3px;
+    }
+    
+    #chat-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(250, 255, 0, 0.5);
+    }
+  </style>
+
+  <script>
+    let chatbotOpen = false;
+    let currentChatTab = 'ask';
+    let chatHistory = [];
+    
+    function switchChatTab(tab) {
+      currentChatTab = tab;
+      
+      // Update tab buttons
+      document.getElementById('ask-tab').classList.toggle('chat-tab-active', tab === 'ask');
+      document.getElementById('history-tab').classList.toggle('chat-tab-active', tab === 'history');
+      
+      // Update tab content
+      document.getElementById('ask-tab-content').style.display = tab === 'ask' ? 'flex' : 'none';
+      document.getElementById('history-tab-content').style.display = tab === 'history' ? 'block' : 'none';
+      
+      if (tab === 'history') {
+        loadChatHistory();
+      }
+    }
+    
+    function loadChatHistory() {
+      // Load from localStorage
+      const stored = localStorage.getItem('race_chat_history');
+      if (stored) {
+        chatHistory = JSON.parse(stored);
+      }
+      
+      const historyList = document.getElementById('chat-history-list');
+      
+      if (chatHistory.length === 0) {
+        historyList.innerHTML = '<div style="text-align: center; color: var(--neutral-700); font-size: 0.875rem; margin-top: 2rem;">No chat history yet. Start a conversation!</div>';
+        return;
+      }
+      
+      // Sort by most recent first
+      const sortedHistory = [...chatHistory].reverse();
+      
+      historyList.innerHTML = sortedHistory.map((item, index) => {
+        const time = new Date(item.timestamp).toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+        
+        return `
+          <div class="history-item" onclick="viewHistoryItem(${chatHistory.length - 1 - index})">
+            <div class="history-item-header">
+              <span class="history-item-time">${time}</span>
+              <button onclick="event.stopPropagation(); deleteHistoryItem(${chatHistory.length - 1 - index})" style="background: none; border: none; color: var(--neutral-700); font-size: 0.875rem; cursor: pointer; padding: 0.25rem;">🗑️</button>
+            </div>
+            <div class="history-item-question">Q: ${item.question}</div>
+            <div class="history-item-answer">A: ${item.answer}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function viewHistoryItem(index) {
+      const item = chatHistory[index];
+      if (!item) return;
+      
+      // Switch to ask tab
+      switchChatTab('ask');
+      
+      // Hide suggested questions
+      document.getElementById('suggested-questions').style.display = 'none';
+      
+      // Clear and show the conversation
+      const messagesContainer = document.getElementById('chat-messages');
+      messagesContainer.innerHTML = '';
+      
+      addChatMessage(item.question, true);
+      addChatMessage(item.answer, false);
+      addBackToSuggestionsButton();
+    }
+    
+    function deleteHistoryItem(index) {
+      chatHistory.splice(index, 1);
+      localStorage.setItem('race_chat_history', JSON.stringify(chatHistory));
+      loadChatHistory();
+    }
+    
+    function saveChatToHistory(question, answer) {
+      chatHistory.push({
+        timestamp: new Date().toISOString(),
+        question: question,
+        answer: answer,
+        raceId: currentRaceId
+      });
+      
+      // Keep only last 50 conversations
+      if (chatHistory.length > 50) {
+        chatHistory = chatHistory.slice(-50);
+      }
+      
+      localStorage.setItem('race_chat_history', JSON.stringify(chatHistory));
+    }
+    
+    function toggleChatbot() {
+      chatbotOpen = !chatbotOpen;
+      const window = document.getElementById('chatbot-window');
+      const button = document.getElementById('chatbot-toggle');
+      const suggestedQuestions = document.getElementById('suggested-questions');
+      
+      if (chatbotOpen) {
+        window.style.display = 'flex';
+        button.textContent = '✕';
+        // Load chat history from localStorage
+        const stored = localStorage.getItem('race_chat_history');
+        if (stored) {
+          chatHistory = JSON.parse(stored);
+        }
+      } else {
+        window.style.display = 'none';
+        button.textContent = '💬';
+        // Reset to ask tab
+        switchChatTab('ask');
+        // Reset: show suggested questions when reopening
+        if (suggestedQuestions) {
+          suggestedQuestions.style.display = 'block';
+        }
+        // Clear chat messages
+        const messagesContainer = document.getElementById('chat-messages');
+        messagesContainer.innerHTML = '<div style="text-align: center; color: var(--neutral-700); font-size: 0.875rem; margin-top: 2rem;">👋 Hi! I\'m your race assistant. Ask me anything about your training or race!</div>';
+      }
+    }
+    
+    function addChatMessage(message, isUser = false) {
+      const messagesContainer = document.getElementById('chat-messages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message chat-message-${isUser ? 'user' : 'assistant'}`;
+      messageDiv.textContent = message;
+      messagesContainer.appendChild(messageDiv);
+      
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function showSuggestedQuestions() {
+      const suggestedQuestionsDiv = document.getElementById('suggested-questions');
+      
+      if (suggestedQuestionsDiv) {
+        suggestedQuestionsDiv.style.display = 'block';
+      }
+      
+      // Clear chat messages and show welcome message
+      const messagesContainer = document.getElementById('chat-messages');
+      messagesContainer.innerHTML = '<div style="text-align: center; color: var(--neutral-700); font-size: 0.875rem; margin-top: 2rem;">👋 Hi! I\'m your race assistant. Ask me anything about your training or race!</div>';
+    }
+    
+    function addBackToSuggestionsButton() {
+      // Remove any existing button first
+      const existingBtn = document.querySelector('.back-to-suggestions-btn');
+      if (existingBtn) {
+        existingBtn.remove();
+      }
+      
+      const messagesContainer = document.getElementById('chat-messages');
+      const button = document.createElement('button');
+      button.className = 'back-to-suggestions-btn';
+      button.onclick = showSuggestedQuestions;
+      button.style.cssText = 'align-self: flex-start; background: rgba(250, 255, 0, 0.1); border: 1px solid rgba(250, 255, 0, 0.2); color: var(--primary); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.75rem; cursor: pointer; margin-top: 0.5rem; transition: all 0.2s ease;';
+      button.innerHTML = '← Back to suggested questions';
+      messagesContainer.appendChild(button);
+      
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    async function askQuestion(question) {
+      if (!currentRaceId) {
+        addChatMessage('Please select a race first!', false);
+        return;
+      }
+      
+      // Hide suggested questions after first message
+      const suggestedQuestionsDiv = document.getElementById('suggested-questions');
+      
+      if (suggestedQuestionsDiv) {
+        suggestedQuestionsDiv.style.display = 'none';
+      }
+      
+      // Add user message
+      addChatMessage(question, true);
+      
+      // Add loading message
+      const messagesContainer = document.getElementById('chat-messages');
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'chat-message chat-message-assistant';
+      loadingDiv.id = 'loading-message';
+      loadingDiv.textContent = '💭 Thinking...';
+      messagesContainer.appendChild(loadingDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/chat/ask`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            question: question,
+            race_id: currentRaceId
+          })
+        });
+        
+        // Remove loading message
+        const loading = document.getElementById('loading-message');
+        if (loading) loading.remove();
+        
+        if (response.ok) {
+          const data = await response.json();
+          addChatMessage(data.answer, false);
+          // Save to history
+          saveChatToHistory(question, data.answer);
+          // Add back button after response
+          addBackToSuggestionsButton();
+        } else {
+          addChatMessage('Sorry, I encountered an error. Please try again.', false);
+        }
+      } catch (error) {
+        console.error('Error asking question:', error);
+        const loading = document.getElementById('loading-message');
+        if (loading) loading.remove();
+        addChatMessage('Sorry, I encountered an error. Please try again.', false);
+      }
+    }
+    
+    function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-input');
+      const question = input.value.trim();
+      
+      if (question) {
+        askQuestion(question);
+        input.value = '';
+      }
+    }
+    
+    // Show chatbot when a race is selected
+    function showChatbotIfRaceSelected() {
+      const container = document.getElementById('chatbot-container');
+      if (currentRaceId) {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+      }
+    }
+  </script>
+
+</body>
+</html>
+

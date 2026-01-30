@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Analyze your Strava data with the AI Health Tracker
+Analyze your Strava data with the Race Strategy Planner
 """
 
 import pandas as pd
@@ -57,23 +57,10 @@ def analyze_strava_data(csv_file, months_back=3):
             'rhr_bpm': 50        # Placeholder
         })
     
-    # Mock nutrition (placeholder)
-    nutrition = []
-    for date in unique_dates[-30:]:
-        nutrition.append({
-            'date': date,
-            'calories': 2200,
-            'protein_g': 120,
-            'carbs_g': 280,
-            'fat_g': 70,
-            'method': 'manual'
-        })
-    
     # Prepare API request
     request_data = {
         'workouts': workouts[:100],  # Send last 100 workouts to avoid timeout
-        'recovery': recovery,
-        'nutrition': nutrition
+        'recovery': recovery
     }
     
     print(f"\n🤖 Sending {len(request_data['workouts'])} workouts to AI for analysis...")
@@ -81,7 +68,7 @@ def analyze_strava_data(csv_file, months_back=3):
     
     # Call API
     response = requests.post(
-        'http://localhost:8001/api/analyze-health',
+        'http://localhost:8001/api/analyze-race-strategy',
         json=request_data,
         timeout=120
     )
@@ -90,7 +77,7 @@ def analyze_strava_data(csv_file, months_back=3):
         result = response.json()
         
         print(f"\n{'='*70}")
-        print(f"🏃 AI HEALTH TRACKER ANALYSIS")
+        print(f"🏃 RACE STRATEGY PLANNER ANALYSIS")
         print(f"{'='*70}\n")
         
         print(f"📊 READINESS SCORE: {result.get('readiness_score', 'N/A')}/10\n")
@@ -100,9 +87,6 @@ def analyze_strava_data(csv_file, months_back=3):
         
         print(f"💤 RECOVERY SUMMARY:")
         print(f"{result.get('recovery_summary', 'N/A')[:500]}...\n")
-        
-        print(f"🍽️ NUTRITION SUMMARY:")
-        print(f"{result.get('nutrition_summary', 'N/A')[:500]}...\n")
         
         print(f"💡 KEY INSIGHTS:")
         for insight in result.get('insights', []):

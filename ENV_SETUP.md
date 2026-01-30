@@ -1,6 +1,6 @@
 # Environment Variables Setup
 
-Create a `.env` file in `/Users/lmeng/fitness-tracker/backend/` with the following:
+Create a `.env` file in the `backend/` directory with the following:
 
 ```bash
 # ============================================================================
@@ -22,8 +22,8 @@ OPENAI_API_KEY=your-openai-api-key-here
 ARIZE_SPACE_ID=your-arize-space-id-here
 ARIZE_API_KEY=your-arize-api-key-here
 
-# Optional: Custom project name in Arize (default: "ai-health-tracker")
-# ARIZE_PROJECT_NAME=my-fitness-tracker
+# Optional: Custom project name in Arize (default: "race-strategy-planner")
+# ARIZE_PROJECT_NAME=race-strategy-planner
 
 # ============================================================================
 # PERFORMANCE OPTIMIZATION
@@ -48,12 +48,30 @@ MAX_WORKOUTS_PER_ANALYSIS=100
 # Web Search for Enhanced Insights (Optional)
 # TAVILY_API_KEY=your-tavily-api-key-here
 # SERPAPI_API_KEY=your-serpapi-api-key-here
+
+# ============================================================================
+# REDDIT API (Optional - for race insights from Reddit)
+# ============================================================================
+
+# Get these from https://www.reddit.com/prefs/apps
+# 1. Create a new app (choose "script" type)
+# 2. Copy the client ID (under app name) and secret
+REDDIT_CLIENT_ID=your-reddit-client-id-here
+REDDIT_CLIENT_SECRET=your-reddit-client-secret-here
+REDDIT_USER_AGENT=race-strategy-planner/1.0
+
+# Optional: For authenticated access (higher rate limits)
+# REDDIT_USERNAME=your-reddit-username
+# REDDIT_PASSWORD=your-reddit-password
+
+# Reddit cache duration (default: 7 days = 604800 seconds)
+# REDDIT_CACHE_MAX_AGE_SECONDS=604800
 ```
 
 ## Quick Setup
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 # Create .env file
 cat > .env << 'EOF'
@@ -66,8 +84,8 @@ ARIZE_API_KEY=your-api-key
 EOF
 
 # Restart server
-pkill -f health_main.py
-.venv/bin/python health_main.py
+pkill -f race_strategy_main.py
+python race_strategy_main.py
 ```
 
 See **ARIZE_AX_SETUP.md** for detailed Arize configuration.

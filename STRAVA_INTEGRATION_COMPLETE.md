@@ -91,8 +91,7 @@ nutrition_logs: id, user_id, date, method, source_description, calories, protein
 
 **Updated Files:**
 - `render.yaml`:
-  - Added PostgreSQL service (`fitness-tracker-db`)
-  - Changed web service to use `health_main:app`
+  - Configured web service to use `race_strategy_main:app`
   - Added Strava environment variables
   - Connected database URL automatically
 
@@ -145,7 +144,7 @@ OPENAI_API_KEY          # Existing
 
 3. **Start server**:
    ```bash
-   python health_main.py
+   python race_strategy_main.py
    ```
 
 4. **Test**: Visit http://localhost:8001/dashboard.html
@@ -246,7 +245,7 @@ CSV Upload → Database → API → Dashboard
 
 ### Modified Files (Backend)
 - `backend/requirements.txt` (+3 lines)
-- `backend/health_main.py` (+270 lines for Strava/webhooks/database)
+- `backend/race_strategy_main.py` (includes Strava/webhooks/database functionality)
 
 ### Modified Files (Frontend)
 - `frontend/dashboard.html` (1 line: changed data source)
@@ -308,7 +307,7 @@ CSV Upload → Database → API → Dashboard
 python backend/init_db.py
 
 # Start local server
-python backend/health_main.py
+python backend/race_strategy_main.py
 
 # Register webhook (production)
 python backend/setup_webhook.py https://your-app.onrender.com/webhooks/strava
@@ -333,7 +332,7 @@ Before deploying to production, test locally:
 
 - [ ] Install dependencies (`pip install -r requirements.txt`)
 - [ ] Initialize database (`python init_db.py`)
-- [ ] Start server (`python health_main.py`)
+- [ ] Start server (`python race_strategy_main.py`)
 - [ ] Dashboard loads with existing data
 - [ ] Nutrition logging works
 - [ ] AI insights work

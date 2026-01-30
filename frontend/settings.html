@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Settings - Fitness Tracker</title>
+  <title>Settings - Race Strategy Planner</title>
   <style>
     * {
       margin: 0;
@@ -12,29 +12,76 @@
     }
 
     :root {
+      /* Primary Colors */
       --primary: #FAFF00;
       --primary-dark: #D4FF00;
+      --primary-gradient: linear-gradient(135deg, #FAFF00 0%, #D4FF00 100%);
+      
+      /* Status Colors */
       --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      
+      /* Workout Type Colors */
+      --workout-easy: #3B82F6;
+      --workout-tempo: #F59E0B;
+      --workout-interval: #EF4444;
+      --workout-long: #8B5CF6;
+      --workout-cross: #10B981;
+      --workout-rest: #6B7280;
+      
+      /* Base Colors */
       --black: #000000;
       --dark-card: #1F1F1F;
       --dark-card-hover: #2A2A2A;
+      
+      /* Neutral Colors */
       --neutral-50: #F9FAFB;
       --neutral-100: #F3F4F6;
       --neutral-200: #E5E7EB;
       --neutral-700: #B0B0B0;
       --neutral-800: #808080;
       --neutral-900: #FFFFFF;
+      
+      /* Spacing System */
+      --spacing-xs: 0.25rem;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 3rem;
+      
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --font-size-metric: 2.5rem;
+      --font-size-heading: 1.75rem;
+      --font-size-subheading: 1.25rem;
+      --font-size-body: 1rem;
+      --font-weight-bold: 700;
+      --font-weight-semibold: 600;
+      --font-weight-normal: 400;
+      
+      /* Effects */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 20px rgba(0,0,0,0.3);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 20px rgba(250, 255, 0, 0.3);
+      --shadow-glow-hover: 0 0 30px rgba(250, 255, 0, 0.5);
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      font-family: var(--font-sans);
       background: var(--black);
       color: var(--neutral-900);
       line-height: 1.6;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 800px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 2rem;
     }
@@ -55,20 +102,41 @@
       align-items: center;
       background: rgba(50, 50, 50, 0.6);
       backdrop-filter: blur(10px);
-      padding: 0.5rem 1rem;
+      padding: 0.5rem 1.5rem;
       border-radius: 50px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    h1 {
+      font-size: var(--font-size-heading);
+      font-weight: var(--font-weight-bold);
+      color: var(--neutral-900);
+    }
+
+    h2 {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      color: var(--neutral-900);
+    }
+
+    .card-title {
+      font-size: var(--font-size-subheading);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-md);
+      color: var(--neutral-900);
     }
 
     .btn {
-      padding: 0.5rem 1.5rem;
-      border: none;
+      padding: 0.625rem 1.5rem;
       border-radius: 50px;
-      cursor: pointer;
-      font-size: 0.875rem;
+      border: none;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
       text-decoration: none;
       display: inline-block;
-      transition: all 0.3s;
     }
 
     .btn-primary {
@@ -86,26 +154,83 @@
     .btn-secondary {
       background: transparent;
       color: var(--neutral-700);
+      border: none;
     }
 
     .btn-secondary:hover {
       color: var(--neutral-900);
     }
 
+    /* Navigation link styles */
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link.nav-active {
+      color: var(--primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .nav-link.nav-active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-small {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+    }
+
     .card {
       background: var(--dark-card);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      margin-bottom: 2rem;
-      transition: all 0.3s;
+      border-radius: 16px;
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: var(--spacing-xl);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
 
     .card:hover {
-      background: var(--dark-card-hover);
-      border-color: rgba(250, 255, 0, 0.2);
-      box-shadow: 0 4px 30px rgba(250, 255, 0, 0.1);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .card:hover::before {
+      opacity: 1;
     }
 
     .card-title {
@@ -129,15 +254,15 @@
       display: block;
       font-weight: 500;
       margin-bottom: 0.5rem;
-      color: var(--neutral-700);
+      color: var(--neutral-900);
     }
 
     .label-required::after {
       content: ' *';
-      color: #EF4444;
+      color: var(--danger);
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 0.75rem;
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -148,7 +273,7 @@
       color: var(--neutral-900);
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(250, 255, 0, 0.15);
@@ -160,251 +285,358 @@
       margin-top: 0.25rem;
     }
 
-    .success-message {
-      background: #D1FAE5;
-      color: #065F46;
-      padding: 1rem;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      display: none;
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
     }
 
-    .error-message {
-      background: #FEE2E2;
-      color: #991B1B;
-      padding: 1rem;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      display: none;
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
     }
 
-    .last-updated {
+    .status-connected {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .status-disconnected {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .races-list {
+      margin-top: 1rem;
+    }
+
+    .race-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .race-info {
+      flex: 1;
+    }
+
+    .race-name {
+      font-weight: 600;
+      color: var(--neutral-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .race-details {
       font-size: 0.875rem;
       color: var(--neutral-700);
-      text-align: center;
-      margin-top: 1rem;
+    }
+
+    .race-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .message-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .message-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: var(--dark-card);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--neutral-700);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      color: var(--neutral-900);
+    }
+
+    .pace-input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .pace-display {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 0.5rem;
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-actions">
-      <a href="/" class="btn btn-secondary">← Return to Overview</a>
+      <h1>Race Strategy Planner</h1>
+      <div style="flex: 1;"></div>
+      <a href="/training-progress.html" class="btn btn-secondary nav-link" data-page="training-progress">Training Progress</a>
+      <a href="/race-strategy.html" class="btn btn-secondary nav-link" data-page="race-strategy">Training Plans</a>
+      <a href="/settings.html" class="btn btn-secondary nav-link" data-page="settings">Settings</a>
     </div>
   </header>
 
   <div class="container">
+    <!-- Strava Integration -->
     <div class="card">
-      <h2 class="card-title">⚙️ User Profile Settings</h2>
-      <p class="card-subtitle">These settings are used to calculate personalized nutrition goals based on your body weight and training load.</p>
+      <h2 class="card-title">🏃 Strava Integration</h2>
+      <p class="card-subtitle">Connect your Strava account to automatically sync your workouts</p>
       
-      <div id="success-message" class="success-message">
-        ✅ Settings saved successfully!
-      </div>
-      
-      <div id="error-message" class="error-message">
-        ❌ <span id="error-text"></span>
-      </div>
-
-      <form id="settings-form">
-        <div class="form-group">
-          <label for="weight" class="label-required">Body Weight</label>
-          <input 
-            type="number" 
-            id="weight" 
-            name="weight" 
-            min="80" 
-            max="400" 
-            step="0.1" 
-            required
-            placeholder="Enter your weight in lbs"
-          >
-          <p class="help-text">Used to calculate protein, carbs, and fat goals (80-400 lbs)</p>
-        </div>
-
-        <div class="form-group">
-          <label for="age">Age</label>
-          <input 
-            type="number" 
-            id="age" 
-            name="age" 
-            min="13" 
-            max="100" 
-            placeholder="Optional"
-          >
-          <p class="help-text">Optional: May be used for future personalization</p>
-        </div>
-
-        <div class="form-group">
-          <label for="gender">Gender</label>
-          <select id="gender" name="gender">
-            <option value="other">Prefer not to say</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
-          <p class="help-text">Optional: May be used for future personalization</p>
-        </div>
-
-        <div class="form-group">
-          <label for="activity-level">Baseline Activity Level</label>
-          <select id="activity-level" name="activity-level">
-            <option value="active">Active (training regularly)</option>
-            <option value="moderate">Moderate (occasional exercise)</option>
-            <option value="sedentary">Sedentary (minimal exercise)</option>
-          </select>
-          <p class="help-text">Your typical activity level outside of tracked workouts</p>
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="width: 100%;">
-          💾 Save Settings
-        </button>
-      </form>
-
-      <p class="last-updated" id="last-updated"></p>
-    </div>
-
-    <!-- Strava Connection Card -->
-    <div class="card">
-      <h2 class="card-title">🏃 Connect to Strava</h2>
+      <div id="strava-message" class="message"></div>
       
       <div id="strava-disconnected" style="display: none;">
-        <p style="color: var(--neutral-700); margin-bottom: 1rem;">
-          Connect your Strava account to automatically import your workouts.
+        <p style="color: var(--neutral-800); margin-bottom: 1rem;">
+          Connect your Strava account to automatically import your workouts and track your training progress.
         </p>
-        <button onclick="connectStrava()" class="btn btn-primary" style="width: 100%;">
+        <button onclick="connectStrava()" class="btn btn-primary">
           🔗 Connect to Strava
         </button>
       </div>
       
       <div id="strava-connected" style="display: none;">
-        <p style="color: var(--success); margin-bottom: 1rem;">
-          ✅ Connected to Strava (User ID: <span id="strava-user-id"></span>)
+        <p style="color: var(--neutral-800); margin-bottom: 1rem;">
+          <span class="status-badge status-connected">Connected</span>
         </p>
-        <div style="display: flex; gap: 0.5rem;">
-          <button onclick="syncStrava()" class="btn btn-secondary" style="flex: 1;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button onclick="syncStrava()" class="btn btn-secondary">
             🔄 Sync Now
           </button>
-          <button onclick="disconnectStrava()" class="btn btn-secondary" style="flex: 1;">
-            ❌ Disconnect
+          <button onclick="disconnectStrava()" class="btn btn-danger btn-small">
+            Disconnect
           </button>
         </div>
-        <p id="sync-status" style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--neutral-600);"></p>
+        <p id="sync-status" style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--neutral-700);"></p>
       </div>
       
-      <div id="strava-loading" style="text-align: center; padding: 1rem;">
-        <p style="color: var(--neutral-600);">Loading Strava status...</p>
+      <div id="strava-loading" style="text-align: center; padding: 1rem; color: var(--neutral-700);">
+        Loading Strava status...
       </div>
     </div>
 
-    <!-- Workout Preferences -->
+    <!-- Race Management -->
     <div class="card">
-      <h2 class="card-title">🏋️ Workout Preferences</h2>
-      <p class="card-subtitle">Specify your available equipment and dietary preferences for personalized plans.</p>
-
-      <div class="form-group">
-        <label for="equipment-input">Available Equipment (comma-separated)</label>
-        <input id="equipment-input" placeholder="e.g., dumbbells, kettlebell, resistance bands">
-        <p class="help-text">Used to constrain suggested workouts to what you have.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div>
+          <h2 class="card-title">🎯 Races</h2>
+          <p class="card-subtitle">Add and manage your goal races</p>
+        </div>
+        <button onclick="openAddRaceModal()" class="btn btn-primary">+ Add Race</button>
       </div>
-
-      <div class="form-group">
-        <label for="dietary-input">Dietary Preferences (comma-separated)</label>
-        <input id="dietary-input" placeholder="e.g., vegetarian, gluten-free">
-        <p class="help-text">Pre/post-workout meals will respect these preferences.</p>
+      
+      <div id="races-message" class="message"></div>
+      
+      <div id="races-list" class="races-list">
+        <p style="color: var(--neutral-700); text-align: center; padding: 2rem;">
+          Loading races...
+        </p>
       </div>
+    </div>
 
-      <button id="save-prefs" class="btn btn-primary" style="width: 100%;">💾 Save Workout Preferences</button>
+  </div>
+
+  <!-- Add/Edit Race Modal -->
+  <div id="race-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="card-title" id="modal-title">Add Race</h2>
+        <button class="close-btn" onclick="closeRaceModal()">&times;</button>
+      </div>
+      
+      <div id="race-form-message" class="message"></div>
+      
+      <form id="race-form" onsubmit="saveRace(event)">
+        <input type="hidden" id="race-id" value="">
+        
+        <div class="form-group">
+          <label for="race-name" class="label-required">Race Name</label>
+          <input type="text" id="race-name" required placeholder="e.g., Boston Marathon">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="race-date" class="label-required">Race Date</label>
+            <input type="date" id="race-date" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="race-distance" class="label-required">Distance (miles)</label>
+            <input type="number" id="race-distance" step="0.1" min="0.1" required placeholder="26.2">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="goal-time">Goal Time</label>
+          <div class="pace-input-group">
+            <div>
+              <input type="number" id="goal-hours" min="0" max="23" placeholder="Hours" value="0">
+              <p class="help-text">Hours</p>
+            </div>
+            <div>
+              <input type="number" id="goal-minutes" min="0" max="59" placeholder="Minutes" value="0">
+              <p class="help-text">Minutes</p>
+            </div>
+            <div>
+              <input type="number" id="goal-seconds" min="0" max="59" placeholder="Seconds" value="0">
+              <p class="help-text">Seconds</p>
+            </div>
+          </div>
+          <div id="goal-pace-display" class="pace-display" style="font-size: 1rem;"></div>
+          <p class="help-text">Leave empty if you don't have a goal time yet</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="race-location">Location</label>
+          <input type="text" id="race-location" placeholder="e.g., Boston, MA">
+        </div>
+        
+        <div class="form-group">
+          <label for="race-elevation">Course Elevation Gain (feet)</label>
+          <input type="number" id="race-elevation" step="1" min="0" placeholder="Optional">
+          <p class="help-text">Total elevation gain for the course</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="race-course-url">Course Map URL</label>
+          <input type="url" id="race-course-url" placeholder="https://...">
+          <p class="help-text">Link to course map or elevation profile</p>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Race</button>
+          <button type="button" onclick="closeRaceModal()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    // Load existing settings on page load
-    function loadSettings() {
-      const profile = JSON.parse(localStorage.getItem('userProfile') || 'null');
-      
-      if (profile) {
-        document.getElementById('weight').value = profile.weight_lbs || '';
-        document.getElementById('age').value = profile.age || '';
-        document.getElementById('gender').value = profile.gender || 'other';
-        document.getElementById('activity-level').value = profile.activity_level || 'active';
-        
-        if (profile.last_updated) {
-          const date = new Date(profile.last_updated);
-          document.getElementById('last-updated').textContent = 
-            `Last updated: ${date.toLocaleDateString()} at ${date.toLocaleTimeString()}`;
-        }
-      }
+    const API_BASE = 'http://localhost:8001';
+
+    // Helper function to format pace from decimal minutes to MM:SS format
+    function formatPace(paceMinPerMi) {
+      if (!paceMinPerMi) return 'Not set';
+      const minutes = Math.floor(paceMinPerMi);
+      const seconds = Math.round((paceMinPerMi - minutes) * 60);
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
 
-    // Save settings
-    document.getElementById('settings-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      
-      const weight = parseFloat(document.getElementById('weight').value);
-      const age = parseInt(document.getElementById('age').value) || 30;
-      const gender = document.getElementById('gender').value;
-      const activityLevel = document.getElementById('activity-level').value;
-      
-      // Validate weight
-      if (!weight || weight < 80 || weight > 400) {
-        showError('Please enter a valid weight between 80 and 400 lbs');
-        return;
-      }
-      
-      // Create profile object
-      const profile = {
-        weight_lbs: weight,
-        age: age,
-        gender: gender,
-        activity_level: activityLevel,
-        last_updated: new Date().toISOString()
-      };
-      
-      // Save to localStorage
-      try {
-        localStorage.setItem('userProfile', JSON.stringify(profile));
-        showSuccess();
-        
-        // Update last updated display
-        const date = new Date(profile.last_updated);
-        document.getElementById('last-updated').textContent = 
-          `Last updated: ${date.toLocaleDateString()} at ${date.toLocaleTimeString()}`;
-        
-        // Redirect to dashboard after 1.5 seconds
-        setTimeout(() => {
-          window.location.href = '/';
-        }, 1500);
-      } catch (error) {
-        showError('Failed to save settings: ' + error.message);
-      }
-    });
-
-    function showSuccess() {
-      document.getElementById('success-message').style.display = 'block';
-      document.getElementById('error-message').style.display = 'none';
-      
-      setTimeout(() => {
-        document.getElementById('success-message').style.display = 'none';
-      }, 3000);
-    }
-
-    function showError(message) {
-      document.getElementById('error-text').textContent = message;
-      document.getElementById('error-message').style.display = 'block';
-      document.getElementById('success-message').style.display = 'none';
-    }
-
-    // Load settings on page load
-    loadSettings();
-    
     // ============================================================================
     // STRAVA INTEGRATION
     // ============================================================================
     
-    // Check Strava connection status
+    async function checkStravaConfig() {
+      try {
+        const response = await fetch(`${API_BASE}/api/strava/config`);
+        const config = await response.json();
+        return config;
+      } catch (error) {
+        console.error('Error checking Strava config:', error);
+        return { configured: false, message: 'Error checking configuration' };
+      }
+    }
+    
     async function checkStravaStatus() {
       try {
-        const response = await fetch('/auth/strava/status');
+        // First check if credentials are configured
+        const config = await checkStravaConfig();
+        
+        if (!config.configured) {
+          document.getElementById('strava-loading').style.display = 'none';
+          document.getElementById('strava-connected').style.display = 'none';
+          document.getElementById('strava-disconnected').style.display = 'block';
+          
+          // Update the disconnected message to show configuration issue
+          const disconnectedDiv = document.getElementById('strava-disconnected');
+          disconnectedDiv.innerHTML = `
+            <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+              <p style="color: var(--warning); font-weight: 600; margin-bottom: 0.5rem;">⚠️ Strava API Not Configured</p>
+              <p style="color: var(--neutral-800); font-size: 0.875rem; margin-bottom: 1rem;">
+                ${config.message}
+              </p>
+              <div style="background: rgba(0, 0, 0, 0.3); border-radius: 6px; padding: 1rem; margin-top: 1rem;">
+                <p style="color: var(--neutral-800); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem;">To configure Strava:</p>
+                <ol style="color: var(--neutral-800); font-size: 0.875rem; margin-left: 1.5rem; line-height: 1.8;">
+                  <li>Go to <a href="https://www.strava.com/settings/api" target="_blank" style="color: var(--primary);">Strava API Settings</a></li>
+                  <li>Create a new application</li>
+                  <li>Copy your Client ID and Client Secret</li>
+                  <li>Add them to your <code style="background: rgba(255,255,255,0.1); padding: 0.2rem 0.4rem; border-radius: 4px;">backend/.env</code> file:
+                    <pre style="background: rgba(0,0,0,0.5); padding: 0.75rem; border-radius: 4px; margin-top: 0.5rem; font-size: 0.75rem; overflow-x: auto;">STRAVA_CLIENT_ID=your_client_id_here
+STRAVA_CLIENT_SECRET=your_client_secret_here</pre>
+                  </li>
+                  <li>Restart the backend server</li>
+                </ol>
+              </div>
+            </div>
+            <button onclick="connectStrava()" class="btn btn-primary" disabled style="opacity: 0.5; cursor: not-allowed;">
+              🔗 Connect to Strava (Not Available)
+            </button>
+          `;
+          return;
+        }
+        
+        // If configured, check connection status
+        const response = await fetch(`${API_BASE}/auth/strava/status`);
         const data = await response.json();
         
         document.getElementById('strava-loading').style.display = 'none';
@@ -412,129 +644,352 @@
         if (data.connected) {
           document.getElementById('strava-connected').style.display = 'block';
           document.getElementById('strava-disconnected').style.display = 'none';
-          document.getElementById('strava-user-id').textContent = data.strava_user_id;
         } else {
           document.getElementById('strava-connected').style.display = 'none';
           document.getElementById('strava-disconnected').style.display = 'block';
+          
+          // Reset disconnected div to normal state
+          const disconnectedDiv = document.getElementById('strava-disconnected');
+          disconnectedDiv.innerHTML = `
+            <p style="color: var(--neutral-800); margin-bottom: 1rem;">
+              Connect your Strava account to automatically import your workouts and track your training progress.
+            </p>
+            <button onclick="connectStrava()" class="btn btn-primary">
+              🔗 Connect to Strava
+            </button>
+          `;
         }
       } catch (error) {
         console.error('Error checking Strava status:', error);
         document.getElementById('strava-loading').innerHTML = 
-          '<p style="color: var(--error);">Error loading Strava status</p>';
+          '<p style="color: var(--danger);">Error loading Strava status</p>';
       }
     }
     
-    // Connect to Strava
     function connectStrava() {
-      window.location.href = '/auth/strava/login';
+      window.location.href = `${API_BASE}/auth/strava/login`;
     }
     
-    // Disconnect from Strava
     async function disconnectStrava() {
       if (!confirm('Are you sure you want to disconnect Strava? Your existing workout data will not be deleted.')) {
         return;
       }
       
       try {
-        const response = await fetch('/auth/strava/disconnect', {
+        const response = await fetch(`${API_BASE}/auth/strava/disconnect`, {
           method: 'POST'
         });
         
         if (response.ok) {
-          alert('✅ Strava disconnected successfully');
+          showMessage('strava-message', 'Strava disconnected successfully', 'success');
           checkStravaStatus();
         } else {
-          alert('❌ Error disconnecting Strava');
+          showMessage('strava-message', 'Error disconnecting Strava', 'error');
         }
       } catch (error) {
         console.error('Error disconnecting Strava:', error);
-        alert('❌ Error disconnecting Strava');
+        showMessage('strava-message', 'Error disconnecting Strava', 'error');
       }
     }
     
-    // Sync Strava workouts
     async function syncStrava() {
       const syncStatus = document.getElementById('sync-status');
       syncStatus.textContent = '⏳ Syncing...';
-      syncStatus.style.color = 'var(--neutral-600)';
+      syncStatus.style.color = 'var(--neutral-700)';
       
       try {
-        const response = await fetch('/auth/strava/sync', {
+        const url = `${API_BASE}/auth/strava/sync?days=90`;
+        const response = await fetch(url, {
           method: 'POST'
         });
         
         const data = await response.json();
         
         if (response.ok) {
-          syncStatus.textContent = `✅ ${data.message}`;
+          syncStatus.textContent = `✅ ${data.message || 'Sync completed'}`;
           syncStatus.style.color = 'var(--success)';
         } else {
           syncStatus.textContent = `❌ ${data.detail || 'Sync failed'}`;
-          syncStatus.style.color = 'var(--error)';
+          syncStatus.style.color = 'var(--danger)';
         }
       } catch (error) {
         console.error('Error syncing Strava:', error);
         syncStatus.textContent = '❌ Error syncing Strava';
-        syncStatus.style.color = 'var(--error)';
+        syncStatus.style.color = 'var(--danger)';
       }
     }
-    
+
     // Check for Strava connection callback
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('strava') === 'connected') {
-      alert('✅ Strava connected successfully! Your workouts have been synced.');
-      // Remove query parameter from URL
+    const stravaParam = urlParams.get('strava');
+    
+    if (stravaParam === 'connected') {
+      showMessage('strava-message', 'Strava connected successfully! Your workouts have been synced.', 'success');
       window.history.replaceState({}, document.title, window.location.pathname);
-    } else if (urlParams.get('strava') === 'error') {
-      alert('❌ Error connecting to Strava. Please try again.');
+    } else if (stravaParam === 'not_configured') {
+      showMessage('strava-message', 'Strava API credentials are not configured. Please add STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET to your .env file.', 'error');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (stravaParam === 'invalid_credentials') {
+      showMessage('strava-message', 'Invalid Strava API credentials. Please check your STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET in your .env file.', 'error');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (stravaParam === 'expired') {
+      showMessage('strava-message', 'The authorization code has expired. Please try connecting again.', 'error');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (stravaParam === 'error') {
+      showMessage('strava-message', 'Error connecting to Strava. Please try again.', 'error');
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     
-    // Load Strava status on page load
-    checkStravaStatus();
-
-    // ==========================
-    // Workout Preferences
-    // ==========================
-    async function loadPreferences() {
+    // ============================================================================
+    // RACE MANAGEMENT
+    // ============================================================================
+    
+    async function loadRaces() {
       try {
-        const res = await fetch('/api/preferences');
-        const data = await res.json();
-        if (data && data.equipment) {
-          document.getElementById('equipment-input').value = data.equipment.join(', ');
-        }
-        if (data && data.dietary_prefs) {
-          document.getElementById('dietary-input').value = data.dietary_prefs.join(', ');
-        }
-      } catch (e) {
-        // no-op if coach mode disabled
-      }
-    }
-
-    async function savePreferences() {
-      const equipment = document.getElementById('equipment-input').value.split(',').map(s => s.trim()).filter(Boolean);
-      const dietary = document.getElementById('dietary-input').value.split(',').map(s => s.trim()).filter(Boolean);
-      try {
-        const res = await fetch('/api/preferences', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ equipment, dietary_prefs: dietary })
-        });
-        if (res.ok) {
-          showSuccess();
+        const response = await fetch(`${API_BASE}/api/races`);
+        const data = await response.json();
+        const races = data.races || [];
+        
+        const racesList = document.getElementById('races-list');
+        
+        if (races.length === 0) {
+          racesList.innerHTML = `
+            <p style="color: var(--neutral-700); text-align: center; padding: 2rem;">
+              No races added yet. Click "Add Race" to get started.
+            </p>
+          `;
         } else {
-          showError('Failed to save coach preferences');
+          racesList.innerHTML = races.map(race => {
+            const date = new Date(race.date);
+            const goalPace = formatPace(race.goal_pace_min_mi);
+            const goalTime = race.goal_time_seconds ? formatTime(race.goal_time_seconds) : 'Not set';
+            
+            return `
+              <div class="race-item">
+                <div class="race-info">
+                  <div class="race-name">${race.name}</div>
+                  <div class="race-details">
+                    ${date.toLocaleDateString()} • ${race.distance_mi} mi • Goal: ${goalTime} (${goalPace})
+                    ${race.location ? ` • ${race.location}` : ''}
+                  </div>
+                </div>
+                <div class="race-actions">
+                  <button onclick="editRace(${race.id})" class="btn btn-secondary btn-small">Edit</button>
+                  <button onclick="deleteRace(${race.id})" class="btn btn-danger btn-small">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('');
         }
-      } catch (e) {
-        showError('Failed to save coach preferences');
+      } catch (error) {
+        console.error('Error loading races:', error);
+        document.getElementById('races-list').innerHTML = `
+          <p style="color: var(--danger); text-align: center; padding: 2rem;">
+            Error loading races: ${error.message}
+          </p>
+        `;
       }
     }
+    
+    function formatTime(seconds) {
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      
+      if (hours > 0) {
+        return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      } else {
+        return `${minutes}:${secs.toString().padStart(2, '0')}`;
+      }
+    }
+    
+    function openAddRaceModal() {
+      document.getElementById('modal-title').textContent = 'Add Race';
+      document.getElementById('race-form').reset();
+      document.getElementById('race-id').value = '';
+      document.getElementById('goal-pace-display').textContent = '';
+      document.getElementById('race-modal').style.display = 'flex';
+    }
+    
+    function closeRaceModal() {
+      document.getElementById('race-modal').style.display = 'none';
+      document.getElementById('race-form-message').style.display = 'none';
+    }
+    
+    async function editRace(raceId) {
+      try {
+        const response = await fetch(`${API_BASE}/api/races`);
+        const data = await response.json();
+        const race = data.races.find(r => r.id === raceId);
+        
+        if (!race) {
+          showMessage('races-message', 'Race not found', 'error');
+          return;
+        }
+        
+        document.getElementById('modal-title').textContent = 'Edit Race';
+        document.getElementById('race-id').value = race.id;
+        document.getElementById('race-name').value = race.name;
+        document.getElementById('race-date').value = race.date;
+        document.getElementById('race-distance').value = race.distance_mi;
+        document.getElementById('race-location').value = race.location || '';
+        document.getElementById('race-elevation').value = race.course_elevation_gain_ft || '';
+        document.getElementById('race-course-url').value = race.course_url || '';
+        
+        if (race.goal_time_seconds) {
+          const hours = Math.floor(race.goal_time_seconds / 3600);
+          const minutes = Math.floor((race.goal_time_seconds % 3600) / 60);
+          const seconds = race.goal_time_seconds % 60;
+          document.getElementById('goal-hours').value = hours;
+          document.getElementById('goal-minutes').value = minutes;
+          document.getElementById('goal-seconds').value = seconds;
+          updatePaceDisplay();
+        }
+        
+        document.getElementById('race-modal').style.display = 'flex';
+      } catch (error) {
+        console.error('Error loading race:', error);
+        showMessage('races-message', 'Error loading race', 'error');
+      }
+    }
+    
+    async function deleteRace(raceId) {
+      if (!confirm('Are you sure you want to delete this race?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/races/${raceId}`, {
+          method: 'DELETE'
+        });
+        
+        if (response.ok) {
+          showMessage('races-message', 'Race deleted successfully', 'success');
+          loadRaces();
+        } else {
+          const error = await response.json();
+          showMessage('races-message', error.detail || 'Error deleting race', 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting race:', error);
+        showMessage('races-message', 'Error deleting race: ' + error.message, 'error');
+      }
+    }
+    
+    async function saveRace(event) {
+      event.preventDefault();
+      
+      const raceId = document.getElementById('race-id').value;
+      const name = document.getElementById('race-name').value;
+      const date = document.getElementById('race-date').value;
+      const distance = parseFloat(document.getElementById('race-distance').value);
+      const location = document.getElementById('race-location').value;
+      const elevation = document.getElementById('race-elevation').value ? parseFloat(document.getElementById('race-elevation').value) : null;
+      const courseUrl = document.getElementById('race-course-url').value;
+      
+      const hours = parseInt(document.getElementById('goal-hours').value) || 0;
+      const minutes = parseInt(document.getElementById('goal-minutes').value) || 0;
+      const seconds = parseInt(document.getElementById('goal-seconds').value) || 0;
+      const goalTimeSeconds = hours * 3600 + minutes * 60 + seconds;
+      
+      const raceData = {
+        name,
+        date,
+        distance_mi: distance,
+        location: location || null,
+        course_elevation_gain_ft: elevation,
+        course_url: courseUrl || null
+      };
+      
+      if (goalTimeSeconds > 0) {
+        raceData.goal_time_seconds = goalTimeSeconds;
+      }
+      
+      if (raceId) {
+        raceData.id = parseInt(raceId);
+      }
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/races`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(raceData)
+        });
+        
+        if (response.ok) {
+          showMessage('race-form-message', 'Race saved successfully!', 'success');
+          closeRaceModal();
+          loadRaces();
+        } else {
+          const error = await response.json();
+          showMessage('race-form-message', error.detail || 'Error saving race', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving race:', error);
+        showMessage('race-form-message', 'Error saving race: ' + error.message, 'error');
+      }
+    }
+    
+    function updatePaceDisplay() {
+      const distance = parseFloat(document.getElementById('race-distance').value) || 0;
+      const hours = parseInt(document.getElementById('goal-hours').value) || 0;
+      const minutes = parseInt(document.getElementById('goal-minutes').value) || 0;
+      const seconds = parseInt(document.getElementById('goal-seconds').value) || 0;
+      const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+      
+      if (distance > 0 && totalSeconds > 0) {
+        const paceMinPerMi = (totalSeconds / 60) / distance;
+        document.getElementById('goal-pace-display').textContent = `Goal Pace: ${formatPace(paceMinPerMi)}/mi`;
+      } else {
+        document.getElementById('goal-pace-display').textContent = '';
+      }
+    }
+    
+    // Add event listeners for pace calculation
+    document.getElementById('race-distance').addEventListener('input', updatePaceDisplay);
+    document.getElementById('goal-hours').addEventListener('input', updatePaceDisplay);
+    document.getElementById('goal-minutes').addEventListener('input', updatePaceDisplay);
+    document.getElementById('goal-seconds').addEventListener('input', updatePaceDisplay);
+    
+    function showMessage(elementId, message, type) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = `message message-${type}`;
+      element.style.display = 'block';
+      
+      setTimeout(() => {
+        element.style.display = 'none';
+      }, 5000);
+    }
+    
+    // Close modal when clicking outside
+    document.getElementById('race-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeRaceModal();
+      }
+    });
+    
+    // Set active navigation link
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop() || 'settings.html';
+      const pageName = currentPage.replace('.html', '');
+      
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('data-page');
+        if (linkPage === pageName) {
+          link.classList.add('nav-active');
+        } else {
+          link.classList.remove('nav-active');
+        }
+      });
+    }
 
-    document.getElementById('save-prefs').addEventListener('click', savePreferences);
-
-    // Load coach data
-    loadPreferences();
+    // Initialize
+    setActiveNavLink();
+    checkStravaStatus();
+    loadRaces();
   </script>
 </body>
 </html>
-

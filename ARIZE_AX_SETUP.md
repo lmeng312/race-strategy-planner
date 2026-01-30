@@ -42,7 +42,7 @@ With Arize AX observability enabled, you can visualize and monitor:
 Add your Arize credentials to your backend `.env` file:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 # Create or edit .env file
 cat >> .env << 'EOF'
@@ -54,8 +54,8 @@ ARIZE_SPACE_ID=your-space-id-here
 ARIZE_API_KEY=your-api-key-here
 
 # Optional: Custom project name in Arize
-# Default: "ai-health-tracker"
-# ARIZE_PROJECT_NAME=my-fitness-tracker
+# Default: "race-strategy-planner"
+# ARIZE_PROJECT_NAME=race-strategy-planner
 EOF
 ```
 
@@ -79,7 +79,7 @@ openinference-instrumentation>=0.1.12
 If you need to reinstall:
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 .venv/bin/pip install -r requirements.txt
 ```
 
@@ -91,11 +91,11 @@ After adding your credentials, restart the server:
 
 ```bash
 # Stop the current server (Ctrl+C or pkill)
-pkill -f health_main.py
+pkill -f race_strategy_main.py
 
 # Start with new credentials
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python health_main.py
+cd backend
+python race_strategy_main.py
 ```
 
 You should see tracing initialization in the logs:
@@ -114,8 +114,8 @@ Run an analysis to send traces to Arize:
 
 ```bash
 # Using your Strava data
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python analyze_my_data.py
+cd backend
+python analyze_my_data.py
 ```
 
 Or via the API:
@@ -137,7 +137,7 @@ open http://localhost:8001/dashboard.html
 
 1. Go to [app.arize.com](https://app.arize.com)
 2. Select your **Space**
-3. Find the **"ai-health-tracker"** project
+3. Find the **"race-strategy-planner"** project
 4. Click on **Traces** in the left sidebar
 
 You'll see:
@@ -233,7 +233,7 @@ The application is already instrumented with rich attributes. Here's what's trac
 
 **Check 1: Verify credentials are set**
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 cat .env | grep ARIZE
 ```
 
@@ -246,7 +246,7 @@ curl http://localhost:8001/health
 
 **Check 3: Test API directly**
 ```bash
-.venv/bin/python -c "
+python -c "
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -258,7 +258,7 @@ print(f'API Key: {os.getenv(\"ARIZE_API_KEY\")[:20]}...')
 **Check 4: Look for errors in server logs**
 ```bash
 # Restart server and watch for tracing errors
-.venv/bin/python health_main.py
+python race_strategy_main.py
 ```
 
 ### ❌ Import Errors
@@ -266,7 +266,7 @@ print(f'API Key: {os.getenv(\"ARIZE_API_KEY\")[:20]}...')
 If you see: `ModuleNotFoundError: No module named 'arize'`
 
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 .venv/bin/pip install arize-otel openinference-instrumentation-langchain
 ```
 

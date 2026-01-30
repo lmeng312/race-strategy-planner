@@ -273,7 +273,7 @@ MAX_WORKOUTS_PER_ANALYSIS=50
 
 ### Option 1: Use Gemini (Free & Fast)
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 cat >> .env << 'EOF'
 
@@ -286,12 +286,12 @@ EOF
 
 # Restart server
 lsof -ti:8001 | xargs kill -9
-.venv/bin/python health_main.py &
+python health_main.py &
 ```
 
 ### Option 2: Optimize Current Model
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
+cd backend
 
 cat >> .env << 'EOF'
 
@@ -304,7 +304,7 @@ EOF
 
 # Restart server
 lsof -ti:8001 | xargs kill -9
-.venv/bin/python health_main.py &
+python health_main.py &
 ```
 
 ### Test the Speed Improvement:

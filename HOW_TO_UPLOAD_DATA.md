@@ -27,8 +27,8 @@ date,activity_type,duration_min,distance_miles,avg_pace_min_per_mile,avg_hr_bpm,
 
 **Pro Tip:** Already have Strava data? Use the converter:
 ```bash
-cd /Users/lmeng/fitness-tracker/backend
-.venv/bin/python convert_strava.py
+cd backend
+python convert_strava.py ~/Downloads/export_*/activities.csv
 ```
 
 ---
@@ -130,8 +130,8 @@ If you already know the exact numbers:
 1. Export from Strava (all activities)
 2. Run converter:
    ```bash
-   cd /Users/lmeng/fitness-tracker/backend
-   .venv/bin/python convert_strava.py
+   cd backend
+   python convert_strava.py ~/Downloads/export_*/activities.csv
    ```
 3. Go to http://localhost:8001/upload.html
 4. Drag `strava_converted.csv` onto the upload zone
